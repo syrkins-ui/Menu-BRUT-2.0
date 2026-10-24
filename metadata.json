@@ -1,0 +1,8 @@
+{
+  "name": "BRUT Bar App",
+  "description": "Interactive digital sparkling wine menu and Argentine AI Sommelier for BRUT Bar in Buenos Aires.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
