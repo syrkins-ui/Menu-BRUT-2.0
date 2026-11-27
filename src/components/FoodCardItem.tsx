@@ -75,6 +75,36 @@ export function getFoodShortComposition(food: Food, lang: Language): string {
       EN: 'Flaky all-butter pastry, Sicilian pistachio cream, and toasted crushed pistachios.',
       PT: 'Massa folhada na manteiga, creme de pistache siciliano e crocante de pistache tostado.',
     },
+    'waffles-salmon-huevo-poche': {
+      RU: 'Несладкие вафли со сливочным сыром, слабосолёным лососем, яйцом пашот и голландским соусом.',
+      ES: 'Waffles salados con queso crema, salmón curado, huevo poché y salsa holandesa.',
+      EN: 'Savory waffles with cream cheese, cured salmon, poached egg, and hollandaise sauce.',
+      PT: 'Waffles salgados com cream cheese, salmão curado, ovo pochê e molho hollandaise.',
+    },
+    'avocado-toast-huevos-revueltos': {
+      RU: 'Тост на закваске с нежным кремом, пастой из авокадо с чесноком, скрэмблом и свежей зеленью.',
+      ES: 'Tostón de masa madre con crema suave, pasta de palta con toque de ajo, huevos revueltos y hierbas.',
+      EN: 'Sourdough toast with smooth cream, garlic-kissed avocado mash, creamy scrambled eggs, and herbs.',
+      PT: 'Pão de fermentação natural com creme suave, pasta de abacate com toque de alho, ovos mexidos e ervas.',
+    },
+    'panqueques-dulce-de-leche-frutos': {
+      RU: 'Четыре пышных мини-панкейка с дульсе де лече, мёдом и свежими сезонными фруктами.',
+      ES: 'Cuatro mini panqueques esponjosos con dips de dulce de leche, miel y fruta fresca de estación.',
+      EN: 'Four fluffy mini pancakes with dulce de leche, honey dips, and fresh seasonal fruit.',
+      PT: 'Quatro mini panquecas fofinhas com dips de doce de leite, mel e frutas frescas da estação.',
+    },
+    'ostras-1': {
+      RU: 'Живые устрицы на подушке из морской соли и дольками лимона. Ничего лишнего!',
+      ES: 'Ostra viva sobre un colchón de sal marina con gajos de limón fresco. ¡Nada de más!',
+      EN: 'Live oyster served on a bed of sea salt with fresh lemon wedges. Nothing unnecessary!',
+      PT: 'Ostra viva sobre uma cama de sal marinho com fatias de limão fresco. Nada além do essencial!',
+    },
+    'ostras-set-3': {
+      RU: 'Живые устрицы на подушке из морской соли и дольками лимона. Ничего лишнего!',
+      ES: 'Ostras vivas sobre un colchón de sal marina con gajos de limón fresco. ¡Nada de más!',
+      EN: 'Live oysters served on a bed of sea salt with fresh lemon wedges. Nothing unnecessary!',
+      PT: 'Ostras vivas sobre uma cama de sal marinho com fatias de limão fresco. Nada além do essencial!',
+    },
   };
 
   if (shortMap[food.id]?.[lang]) {
@@ -109,12 +139,19 @@ export default function FoodCardItem({
   const displayDescription = getItemDescription(food, currentLanguage);
   const shortComposition = getFoodShortComposition(food, currentLanguage);
 
+  const isOyster =
+    food.id === 'ostras-1' ||
+    food.id === 'ostras-set-3' ||
+    food.id.toLowerCase().includes('ostra');
+
   // Card background styling
   const cardBorderAndBg = food.isGold
     ? 'bg-gradient-to-br from-amber-500/[0.04] via-amber-100/20 to-white border border-amber-400/80 shadow-[0_2px_14px_rgba(245,158,11,0.12)]'
     : food.badgeText
       ? 'bg-gradient-to-br from-amber-500/10 via-amber-100/30 to-white border-2 border-amber-400 shadow-md shadow-amber-300/30'
-      : 'bg-white border border-brand-charcoal/10 hover:border-brand-red/30 shadow-xs';
+      : isOyster
+        ? 'bg-gradient-to-br from-rose-50/90 via-pink-50/60 to-white border border-rose-200/90 hover:border-rose-300 shadow-[0_2px_14px_rgba(244,114,182,0.10)]'
+        : 'bg-white border border-brand-charcoal/10 hover:border-brand-red/30 shadow-xs';
 
   const hasImage = Boolean(food.imageUrl && !imgError);
 
@@ -139,7 +176,7 @@ export default function FoodCardItem({
       onClick={onToggleExpand}
       className={`rounded-2xl transition-all duration-300 cursor-pointer relative overflow-hidden select-none group ${cardBorderAndBg} ${
         isExpanded
-          ? 'p-5 sm:p-6 aspect-square sm:aspect-auto sm:min-h-[360px] flex flex-col justify-between shadow-lg'
+          ? 'p-5 sm:p-6 flex flex-col shadow-lg'
           : 'p-4 flex items-center justify-between active:scale-[0.99]'
       }`}
       id={`food-row-${food.id}`}
@@ -188,7 +225,7 @@ export default function FoodCardItem({
             </div>
           </motion.div>
         ) : (
-          /* ================= EXPANDED SQUARE PREVIEW CARD ================= */
+          /* ================= EXPANDED PREVIEW CARD ================= */
           /* Rich view: Dish image, detailed description, ingredients, wine pairing */
           <motion.div
             key="expanded"
@@ -196,7 +233,7 @@ export default function FoodCardItem({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.22 }}
-            className="w-full h-full flex flex-col justify-between"
+            className="w-full flex flex-col gap-4 sm:gap-5"
           >
             {/* Top Bar: Title, Price and Collapse Chevron */}
             <div>
@@ -246,9 +283,15 @@ export default function FoodCardItem({
             </div>
 
             {/* Middle Section: Dish Image on Left + Detailed Description & Ingredients on Right */}
-            <div className="flex items-start sm:items-center space-x-4 my-auto py-2">
+            <div className="flex items-center space-x-4">
               {/* Dish Visual on the left */}
-              <div className="relative w-22 sm:w-26 h-22 sm:h-26 shrink-0 rounded-xl overflow-hidden bg-brand-charcoal/5 border border-brand-charcoal/10 flex items-center justify-center shadow-inner">
+              <div
+                className={`relative w-22 sm:w-26 h-22 sm:h-26 shrink-0 rounded-xl overflow-hidden flex items-center justify-center shadow-inner ${
+                  isOyster && !hasImage
+                    ? 'bg-gradient-to-br from-rose-100/80 via-pink-50/70 to-white border border-rose-200/80'
+                    : 'bg-brand-charcoal/5 border border-brand-charcoal/10'
+                }`}
+              >
                 {hasImage ? (
                   <img
                     src={food.imageUrl}
@@ -257,6 +300,14 @@ export default function FoodCardItem({
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
+                ) : isOyster ? (
+                  <span
+                    role="img"
+                    aria-label={displayName}
+                    className="font-noto-emoji text-6xl sm:text-[68px] leading-none select-none drop-shadow-[0_6px_12px_rgba(190,24,93,0.16)] transition-transform duration-500 group-hover:scale-105"
+                  >
+                    🦪
+                  </span>
                 ) : (
                   <div className="flex flex-col items-center justify-center p-2 text-center text-brand-charcoal/40">
                     <Utensils className="w-7 h-7 stroke-[1.5] text-brand-charcoal/60" />
@@ -276,7 +327,11 @@ export default function FoodCardItem({
             </div>
 
             {/* Bottom Row: Suggested wine pairing */}
-            <div className="pt-2 sm:pt-2.5 border-t border-brand-charcoal/10 flex flex-col space-y-1.5 shrink-0">
+            <div
+              className={`pt-3.5 sm:pt-4 border-t flex flex-col space-y-2 shrink-0 ${
+                isOyster ? 'border-rose-200/70' : 'border-brand-charcoal/10'
+              }`}
+            >
               <span className="text-[9px] sm:text-[10px] tracking-wider font-sans uppercase text-brand-charcoal/50 font-bold">
                 {wineRecommendationLabel()}
               </span>

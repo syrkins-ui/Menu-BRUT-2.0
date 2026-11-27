@@ -56,16 +56,18 @@ export default function App() {
           <>
             {/* TOP BRAND HEADER */}
             <header 
-              className={`px-6 py-4 flex flex-col space-y-3 sticky top-0 z-30 shrink-0 shadow-xs transition-colors duration-500 ${
+              className={`relative px-5 sm:px-6 pt-4 pb-2 flex flex-col space-y-3 z-30 shrink-0 transition-colors duration-500 ${
                 activeTab === 'happyHour'
-                  ? 'bg-[#0a0a0a]/95 border-b border-amber-500/30 text-amber-100'
-                  : 'bg-brand-beige border-b border-brand-charcoal/10'
+                  ? 'bg-[#0a0a0a] text-amber-100'
+                  : 'bg-brand-beige'
               }`} 
               id="app-main-header"
             >
-              <div className="flex justify-between items-center">
-                {/* Elegant Serif Logo with Real Champagne Cork Brand Mark */}
-                <div className="flex items-center space-x-2.5 select-none">
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center">
+                <div aria-hidden="true" />
+
+                {/* Centered Elegant Serif Logo with Real Champagne Cork Brand Mark */}
+                <div className="flex items-center space-x-2.5 select-none justify-self-center">
                   <div className="w-8 h-8 shrink-0 flex items-center justify-center">
                     <img 
                       src="/images/Logo Brut.png" 
@@ -89,25 +91,132 @@ export default function App() {
                 </div>
                 
                 {/* Minimalist Language Switcher */}
-                <LanguageSwitcher 
-                  currentLanguage={currentLanguage} 
-                  onLanguageChange={(lang) => setCurrentLanguage(lang)} 
-                />
+                <div className="justify-self-end">
+                  <LanguageSwitcher 
+                    currentLanguage={currentLanguage} 
+                    onLanguageChange={(lang) => setCurrentLanguage(lang)} 
+                  />
+                </div>
               </div>
 
-              {/* Subtitle/Tagline */}
-              <div className="flex justify-between items-center text-[10px] font-sans uppercase tracking-wider pt-1">
-                <span className={activeTab === 'happyHour' ? 'text-amber-300/70' : 'text-brand-charcoal/60'}>
-                  {strings.brandTagline}
-                </span>
-              </div>
+              {/* TOP MODE SWITCHER BAR */}
+              <nav 
+                className={`w-full rounded-full p-1 grid grid-cols-4 items-center transition-all duration-300 shadow-xs ${
+                  activeTab === 'happyHour'
+                    ? 'bg-neutral-900 text-amber-100 border border-amber-500/40'
+                    : 'bg-brand-charcoal text-white border border-brand-charcoal/10'
+                }`}
+                id="top-mode-nav"
+              >
+                {/* Vinos Tab Button */}
+                <button
+                  onClick={() => setActiveTab('vinos')}
+                  className={`flex items-center justify-center space-x-1 py-1.5 px-1 rounded-full transition-all duration-300 relative z-0 focus:outline-hidden cursor-pointer select-none ${
+                    activeTab === 'vinos'
+                      ? 'text-brand-charcoal font-bold'
+                      : activeTab === 'happyHour'
+                        ? 'text-amber-200/75 hover:text-amber-200'
+                        : 'text-white/75 hover:text-white'
+                  }`}
+                  id="nav-btn-vinos"
+                >
+                  <WineIcon className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'vinos' ? 'text-brand-red' : ''}`} />
+                  <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.vinos}</span>
+                  {activeTab === 'vinos' && (
+                    <motion.div
+                      layoutId="activeTopTab"
+                      className="absolute inset-0 bg-white rounded-full shadow-xs -z-10"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </button>
+
+                {/* Cocktails Tab Button */}
+                <button
+                  onClick={() => setActiveTab('cocktails')}
+                  className={`flex items-center justify-center space-x-1 py-1.5 px-1 rounded-full transition-all duration-300 relative z-0 focus:outline-hidden cursor-pointer select-none ${
+                    activeTab === 'cocktails'
+                      ? 'text-brand-charcoal font-bold'
+                      : activeTab === 'happyHour'
+                        ? 'text-amber-200/75 hover:text-amber-200'
+                        : 'text-white/75 hover:text-white'
+                  }`}
+                  id="nav-btn-cocktails"
+                >
+                  <Martini className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'cocktails' ? 'text-brand-red' : ''}`} />
+                  <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.cocktails}</span>
+                  {activeTab === 'cocktails' && (
+                    <motion.div
+                      layoutId="activeTopTab"
+                      className="absolute inset-0 bg-white rounded-full shadow-xs -z-10"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </button>
+
+                {/* Comida (Food) Tab Button */}
+                <button
+                  onClick={() => setActiveTab('comida')}
+                  className={`flex items-center justify-center space-x-1 py-1.5 px-1 rounded-full transition-all duration-300 relative z-0 focus:outline-hidden cursor-pointer select-none ${
+                    activeTab === 'comida'
+                      ? 'text-brand-charcoal font-bold'
+                      : activeTab === 'happyHour'
+                        ? 'text-amber-200/75 hover:text-amber-200'
+                        : 'text-white/75 hover:text-white'
+                  }`}
+                  id="nav-btn-comida"
+                >
+                  <Utensils className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'comida' ? 'text-brand-red' : ''}`} />
+                  <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.comida}</span>
+                  {activeTab === 'comida' && (
+                    <motion.div
+                      layoutId="activeTopTab"
+                      className="absolute inset-0 bg-white rounded-full shadow-xs -z-10"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </button>
+
+                {/* AI Sommelier Tab Button */}
+                <button
+                  onClick={() => setActiveTab('sommelier')}
+                  className={`flex items-center justify-center space-x-1 py-1.5 px-1 rounded-full transition-all duration-300 relative z-0 focus:outline-hidden cursor-pointer select-none ${
+                    activeTab === 'sommelier'
+                      ? 'text-brand-charcoal font-bold'
+                      : activeTab === 'happyHour'
+                        ? 'text-amber-200/75 hover:text-amber-200'
+                        : 'text-white/75 hover:text-white'
+                  }`}
+                  id="nav-btn-sommelier"
+                >
+                  <Compass className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'sommelier' ? 'text-brand-red' : ''}`} />
+                  <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.sommelier}</span>
+                  {activeTab === 'sommelier' && (
+                    <motion.div
+                      layoutId="activeTopTab"
+                      className="absolute inset-0 bg-white rounded-full shadow-xs -z-10"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </button>
+              </nav>
+
+              {/* Soft fade-out gradient overlay under which scrolling items dissolve */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 top-full h-7 transition-colors duration-500 ${
+                  activeTab === 'happyHour'
+                    ? 'bg-gradient-to-b from-[#0a0a0a] via-[#0a0a0a]/65 to-transparent'
+                    : 'bg-gradient-to-b from-brand-beige via-brand-beige/65 to-transparent'
+                }`}
+              />
             </header>
 
             {/* MAIN CONTAINER (Scrollable) */}
             <main 
               className={`flex-1 scrollbar-hide transition-colors duration-500 ${
                 activeTab === 'sommelier' 
-                  ? 'overflow-hidden flex flex-col' 
+                  ? 'overflow-hidden flex flex-col pt-2' 
                   : 'overflow-y-auto px-6 pt-5'
               } ${
                 activeTab === 'happyHour'
@@ -129,7 +238,6 @@ export default function App() {
                     <VinosTab 
                       currentLanguage={currentLanguage} 
                       onWineSelect={(wine) => setSelectedWineId(wine.id)} 
-                      onSelectHappyHour={() => setActiveTab('happyHour')}
                     />
                   )}
 
@@ -138,7 +246,6 @@ export default function App() {
                       currentLanguage={currentLanguage} 
                       expandedFoodId={expandedFoodId}
                       onExpandFood={setExpandedFoodId}
-                      onSelectHappyHour={() => setActiveTab('happyHour')}
                       onWineSelect={(wineId) => setSelectedWineId(wineId)}
                     />
                   )}
@@ -168,108 +275,6 @@ export default function App() {
                 </motion.div>
               </AnimatePresence>
             </main>
-
-            {/* FLOATING PILL BUBBLE NAVIGATION BAR */}
-            <nav 
-              className={`fixed bottom-3 left-1/2 -translate-x-1/2 sm:absolute sm:bottom-5 sm:left-1/2 sm:-translate-x-1/2 w-[calc(100%-1.25rem)] max-w-sm backdrop-blur-md rounded-full py-1 px-1 shadow-2xl grid grid-cols-4 items-center z-40 transition-all duration-300 ${
-                activeTab === 'happyHour'
-                  ? 'bg-neutral-950/95 text-amber-100 border border-amber-500/40 shadow-[0_0_25px_rgba(245,158,11,0.25)]'
-                  : 'bg-brand-charcoal/95 text-white border border-white/10'
-              }`}
-              id="bubble-bar-nav"
-            >
-              {/* Vinos Tab Button */}
-              <button
-                onClick={() => setActiveTab('vinos')}
-                className={`flex items-center justify-center space-x-1 py-2 px-0.5 rounded-full transition-all duration-300 relative focus:outline-hidden cursor-pointer select-none ${
-                  activeTab === 'vinos' 
-                    ? 'text-brand-red font-bold' 
-                    : activeTab === 'happyHour'
-                      ? 'text-amber-200/70 hover:text-amber-200'
-                      : 'text-white/65 hover:text-white'
-                }`}
-                id="nav-btn-vinos"
-              >
-                <WineIcon className="w-3.5 h-3.5 shrink-0" />
-                <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.vinos}</span>
-                {activeTab === 'vinos' && (
-                  <motion.div 
-                    layoutId="activeBubbleTab" 
-                    className="absolute inset-0 bg-white/5 rounded-full -z-10"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </button>
-
-              {/* Cocktails Tab Button */}
-              <button
-                onClick={() => setActiveTab('cocktails')}
-                className={`flex items-center justify-center space-x-1 py-2 px-0.5 rounded-full transition-all duration-300 relative focus:outline-hidden cursor-pointer select-none ${
-                  activeTab === 'cocktails' 
-                    ? 'text-brand-red font-bold' 
-                    : activeTab === 'happyHour'
-                      ? 'text-amber-200/70 hover:text-amber-200'
-                      : 'text-white/65 hover:text-white'
-                }`}
-                id="nav-btn-cocktails"
-              >
-                <Martini className="w-3.5 h-3.5 shrink-0" />
-                <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.cocktails}</span>
-                {activeTab === 'cocktails' && (
-                  <motion.div 
-                    layoutId="activeBubbleTab" 
-                    className="absolute inset-0 bg-white/5 rounded-full -z-10"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </button>
-
-              {/* Comida (Food) Tab Button */}
-              <button
-                onClick={() => setActiveTab('comida')}
-                className={`flex items-center justify-center space-x-1 py-2 px-0.5 rounded-full transition-all duration-300 relative focus:outline-hidden cursor-pointer select-none ${
-                  activeTab === 'comida' 
-                    ? 'text-brand-red font-bold' 
-                    : activeTab === 'happyHour'
-                      ? 'text-amber-200/70 hover:text-amber-200'
-                      : 'text-white/65 hover:text-white'
-                }`}
-                id="nav-btn-comida"
-              >
-                <Utensils className="w-3.5 h-3.5 shrink-0" />
-                <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.comida}</span>
-                {activeTab === 'comida' && (
-                  <motion.div 
-                    layoutId="activeBubbleTab" 
-                    className="absolute inset-0 bg-white/5 rounded-full -z-10"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </button>
-
-              {/* AI Sommelier Tab Button */}
-              <button
-                onClick={() => setActiveTab('sommelier')}
-                className={`flex items-center justify-center space-x-1 py-2 px-0.5 rounded-full transition-all duration-300 relative focus:outline-hidden cursor-pointer select-none ${
-                  activeTab === 'sommelier' 
-                    ? 'text-brand-red font-bold' 
-                    : activeTab === 'happyHour'
-                      ? 'text-amber-200/70 hover:text-amber-200'
-                      : 'text-white/65 hover:text-white'
-                }`}
-                id="nav-btn-sommelier"
-              >
-                <Compass className="w-3.5 h-3.5 shrink-0" />
-                <span className="font-sans text-[10px] tracking-wider font-semibold truncate">{strings.tabs.sommelier}</span>
-                {activeTab === 'sommelier' && (
-                  <motion.div 
-                    layoutId="activeBubbleTab" 
-                    className="absolute inset-0 bg-white/5 rounded-full -z-10"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </button>
-            </nav>
 
             {/* FULL SCREEN WINE DETAIL CARD / MODAL */}
             <AnimatePresence>

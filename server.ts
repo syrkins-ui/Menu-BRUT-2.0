@@ -5,6 +5,7 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import {
+  MenuStoreData,
   getMenuStore,
   updateWineInStore,
   updateFoodInStore,
@@ -266,7 +267,7 @@ async function startServer() {
   // API Route: Chat with Sommelier
   app.post("/api/chat", async (req, res) => {
     try {
-      const { message, history, language } = req.body;
+      const { message, history, language, disabledWineIds, disabledFoodIds, wineOverrides, foodOverrides } = req.body;
 
       if (!message) {
         return res.status(400).json({ error: "Message is required" });
@@ -275,14 +276,59 @@ async function startServer() {
       const currentLanguage = language || "ES";
       const currentStore = getMenuStore();
 
+      // Create an active store clone combining server store and live Firestore client overrides
+      const disabledWineSet = new Set(Array.isArray(disabledWineIds) ? disabledWineIds : []);
+      const disabledFoodSet = new Set(Array.isArray(disabledFoodIds) ? disabledFoodIds : []);
+      const wineOverrideMap = new Map<string, any>(
+        Array.isArray(wineOverrides) ? wineOverrides.map((o: any) => [o.id, o]) : []
+      );
+      const foodOverrideMap = new Map<string, any>(
+        Array.isArray(foodOverrides) ? foodOverrides.map((o: any) => [o.id, o]) : []
+      );
+
+      const activeStore: MenuStoreData = {
+        wines: currentStore.wines.map((w) => {
+          const ov = wineOverrideMap.get(w.id);
+          const isDisabled = ov
+            ? Boolean(ov.hidden)
+            : Boolean(w.hidden || (w as any).disabled || disabledWineSet.has(w.id));
+          const merged: any = {
+            ...w,
+            hidden: isDisabled,
+            disabled: isDisabled,
+          };
+          if (ov) {
+            if (ov.price === null) delete merged.price;
+            else if (typeof ov.price === 'number') merged.price = ov.price;
+            if (ov.glassPrice === null) delete merged.glassPrice;
+            else if (typeof ov.glassPrice === 'number') merged.glassPrice = ov.glassPrice;
+            if (typeof ov.isSoloHoy === 'boolean') merged.isSoloHoy = ov.isSoloHoy;
+          }
+          return merged;
+        }),
+        foods: currentStore.foods.map((f) => {
+          const ov = foodOverrideMap.get(f.id);
+          const isDisabled = ov
+            ? Boolean(ov.hidden)
+            : Boolean(f.hidden || (f as any).disabled || disabledFoodSet.has(f.id));
+          return {
+            ...f,
+            price: ov && typeof ov.price === 'number' ? ov.price : f.price,
+            hidden: isDisabled,
+            disabled: isDisabled,
+          };
+        }),
+        updatedAt: currentStore.updatedAt,
+      };
+
       // If Gemini API client is not configured, respond with smart store-grounded response
       if (!ai) {
-        const fallbackText = generateSmartFallback(message, currentLanguage, currentStore);
+        const fallbackText = generateSmartFallback(message, currentLanguage, activeStore);
         return res.json({ response: fallbackText });
       }
 
       // Dynamically build system prompt from live cellar store (wines, foods, cocktails, out-of-stock items)
-      const systemPrompt = buildSommelierSystemPrompt(currentLanguage, currentStore);
+      const systemPrompt = buildSommelierSystemPrompt(currentLanguage, activeStore);
 
       // Build chat content using history
       const contents: Array<{ role: string; parts: Array<{ text: string }> }> = [];
@@ -331,12 +377,12 @@ async function startServer() {
           responseText = fallbackRes.text || "";
         } catch (secondaryErr: any) {
           console.error("All Gemini API models failed, falling back to store-backed smart response:", secondaryErr?.message || secondaryErr);
-          responseText = generateSmartFallback(message, currentLanguage, currentStore);
+          responseText = generateSmartFallback(message, currentLanguage, activeStore);
         }
       }
 
       if (!responseText || !responseText.trim()) {
-        responseText = generateSmartFallback(message, currentLanguage, currentStore);
+        responseText = generateSmartFallback(message, currentLanguage, activeStore);
       }
 
       return res.json({ response: responseText });

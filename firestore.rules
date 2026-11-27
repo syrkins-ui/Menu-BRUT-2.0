@@ -1,0 +1,192 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVE HELPERS ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'syrkins@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidOptionalPrice(data, key) {
+      return !(key in data)
+        || data[key] == null
+        || ((data[key] is int || data[key] is float) && data[key] >= 0 && data[key] <= 10000000);
+    }
+
+    function isValidOptionalImageUrl(data) {
+      return !('imageUrl' in data)
+        || data.imageUrl == null
+        || (data.imageUrl is string && data.imageUrl.size() <= 1024);
+    }
+
+    function isValidOptionalBadgeText(data) {
+      return !('badgeText' in data)
+        || data.badgeText == null
+        || (
+          data.badgeText is map
+          && data.badgeText.keys().hasOnly(['ES', 'PT', 'EN', 'RU'])
+          && (!('ES' in data.badgeText) || (data.badgeText.ES is string && data.badgeText.ES.size() <= 80))
+          && (!('PT' in data.badgeText) || (data.badgeText.PT is string && data.badgeText.PT.size() <= 80))
+          && (!('EN' in data.badgeText) || (data.badgeText.EN is string && data.badgeText.EN.size() <= 80))
+          && (!('RU' in data.badgeText) || (data.badgeText.RU is string && data.badgeText.RU.size() <= 80))
+        );
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+    function isValidWineOverride(data) {
+      return data.keys().hasAll(['id', 'hidden', 'isSoloHoy', 'isGold', 'isPublic', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['id', 'price', 'glassPrice', 'hidden', 'isSoloHoy', 'isGold', 'imageUrl', 'badgeText', 'isPublic', 'updatedAt', 'updatedBy'])
+        && isValidId(data.id)
+        && isValidOptionalPrice(data, 'price')
+        && isValidOptionalPrice(data, 'glassPrice')
+        && data.hidden is bool
+        && data.isSoloHoy is bool
+        && data.isGold is bool
+        && data.isPublic is bool
+        && data.isPublic == true
+        && isValidOptionalImageUrl(data)
+        && isValidOptionalBadgeText(data)
+        && data.updatedAt == request.time
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidFoodOverride(data) {
+      return data.keys().hasAll(['id', 'price', 'hidden', 'isGold', 'isPublic', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['id', 'price', 'hidden', 'isGold', 'imageUrl', 'badgeText', 'isPublic', 'updatedAt', 'updatedBy'])
+        && isValidId(data.id)
+        && (data.price is int || data.price is float)
+        && data.price >= 0
+        && data.price <= 10000000
+        && data.hidden is bool
+        && data.isGold is bool
+        && data.isPublic is bool
+        && data.isPublic == true
+        && isValidOptionalImageUrl(data)
+        && isValidOptionalBadgeText(data)
+        && data.updatedAt == request.time
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminUser(data, userId) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt', 'grantedBy'])
+        && data.keys().hasOnly(['uid', 'role', 'createdAt', 'grantedBy'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.role is string
+        && data.role == 'admin'
+        && data.createdAt is timestamp
+        && data.grantedBy is string
+        && data.grantedBy.size() >= 1
+        && data.grantedBy.size() <= 128
+        && data.grantedBy == request.auth.uid;
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // Public Wine Menu Catalog (Zero PII — readable by all restaurant guests; writable only by verified admins)
+    match /wines/{wineId} {
+      allow get: if isValidId(wineId);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isVerifiedUser()
+        && isValidId(wineId)
+        && isValidWineOverride(incoming())
+        && incoming().id == wineId
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(wineId)
+        && isValidWineOverride(incoming())
+        && incoming().id == existing().id
+        && incoming().id == wineId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['price', 'glassPrice', 'hidden', 'isSoloHoy', 'isGold', 'imageUrl', 'badgeText', 'isPublic', 'updatedAt', 'updatedBy'])
+        && isAdmin();
+      allow delete: if isVerifiedUser()
+        && isValidId(wineId)
+        && isAdmin();
+    }
+
+    // Public Food & Cocktail Menu Catalog (Zero PII — readable by all restaurant guests; writable only by verified admins)
+    match /foods/{foodId} {
+      allow get: if isValidId(foodId);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isVerifiedUser()
+        && isValidId(foodId)
+        && isValidFoodOverride(incoming())
+        && incoming().id == foodId
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(foodId)
+        && isValidFoodOverride(incoming())
+        && incoming().id == existing().id
+        && incoming().id == foodId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['price', 'hidden', 'isGold', 'imageUrl', 'badgeText', 'isPublic', 'updatedAt', 'updatedBy'])
+        && isAdmin();
+      allow delete: if isVerifiedUser()
+        && isValidId(foodId)
+        && isAdmin();
+    }
+
+    // Admin Access Registry (Strictly private; only bootstrap admin can manage)
+    match /admins/{userId} {
+      allow get: if isVerifiedUser()
+        && isValidId(userId)
+        && (request.auth.uid == userId || isBootstrapAdmin());
+      allow list: if isBootstrapAdmin();
+      allow create: if isBootstrapAdmin()
+        && isValidId(userId)
+        && isValidAdminUser(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isBootstrapAdmin()
+        && isValidId(userId)
+        && isValidAdminUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'grantedBy']);
+      allow delete: if isBootstrapAdmin()
+        && isValidId(userId);
+    }
+
+    // Connectivity health-check document (used by client startup testConnection())
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+  }
+}

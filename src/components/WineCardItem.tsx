@@ -90,9 +90,9 @@ export default function WineCardItem({
             {/* Right side Price */}
             <div className="flex flex-col items-end justify-center shrink-0 text-right">
               {badgeText ? (
-                <span className="inline-flex items-center space-x-1 font-sans text-[10px] tracking-wider font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 px-2.5 py-0.5 rounded-full uppercase shadow-xs border border-amber-300 mb-1.5">
+                <span className="inline-flex items-center space-x-1 font-sans text-[10px] tracking-wider font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 px-2.5 py-0.5 rounded-full uppercase shadow-xs border border-amber-300 mb-1.5 whitespace-nowrap shrink-0">
                   <Sparkles className="w-2.5 h-2.5 text-amber-950 shrink-0" />
-                  <span>{badgeText}</span>
+                  <span className="whitespace-nowrap">{badgeText}</span>
                 </span>
               ) : wine.isSoloHoy ? (
                 <span className="inline-flex items-center space-x-1 font-sans text-[9px] sm:text-[9.5px] tracking-wider font-bold bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 text-amber-950 px-2.5 py-0.5 rounded-full uppercase shadow-xs border border-amber-400/90 mb-1.5 shrink-0">
@@ -163,9 +163,9 @@ export default function WineCardItem({
                       {getWineStyle(wine, currentLanguage)}
                     </span>
                     {badgeText && (
-                      <span className="inline-flex items-center space-x-1 font-sans text-[8.5px] tracking-wider font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 px-2 py-0.5 rounded-full uppercase shadow-xs border border-amber-300">
+                      <span className="inline-flex items-center space-x-1 font-sans text-[8.5px] tracking-wider font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 px-2 py-0.5 rounded-full uppercase shadow-xs border border-amber-300 whitespace-nowrap shrink-0">
                         <Sparkles className="w-2.5 h-2.5 text-amber-950 shrink-0" />
-                        <span>{badgeText}</span>
+                        <span className="whitespace-nowrap">{badgeText}</span>
                       </span>
                     )}
                     {wine.isSoloHoy && !badgeText && (
@@ -269,7 +269,7 @@ export default function WineCardItem({
 
               {/* Text Description of Character and Uniqueness */}
               <div className="flex-1 flex flex-col justify-center min-w-0 pr-1 space-y-2">
-                <p className="font-sans text-xs sm:text-sm text-brand-charcoal/80 leading-relaxed line-clamp-4 sm:line-clamp-5">
+                <p className={`font-sans text-xs sm:text-sm text-brand-charcoal/80 leading-relaxed ${wine.id === 'copa-de-la-suerte' ? '' : 'line-clamp-4 sm:line-clamp-5'}`}>
                   {wine.descriptions[currentLanguage]}
                 </p>
 

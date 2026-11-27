@@ -161,6 +161,45 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
 
 export const WINES_DATA: Wine[] = [
   {
+    id: 'copa-de-la-suerte',
+    name: 'Copa de la Suerte',
+    category: 'autor',
+    style: {
+      ES: 'Vino del día',
+      PT: 'Vinho do dia',
+      EN: 'Wine of the Day',
+      RU: 'Вино дня'
+    },
+    color: '#E6C57F',
+    glassPrice: 8000,
+    tags: ['#CopaDeLaSuerte', '#Sorpresa', '#VinoDelDia', '#BRUTbar'],
+    descriptions: {
+      ES: 'Malbec, Cabernet Franc, Torrontés o champagne: sorpresa de nuestras botellas abiertas. Consultá al bartender.',
+      PT: 'Malbec, Cabernet Franc, Torrontés ou champagne: surpresa das nossas garrafas abertas. Consulte o bartender.',
+      EN: 'Malbec, Cabernet Franc, Torrontés, or Champagne — a surprise pour from our open bottles. Ask the bartender.',
+      RU: 'Мальбек, Каберне Фран, Торронтес или шампанское — сюрприз из открытых бутылок. Уточни у бармена!'
+    },
+    stats: {
+      acidity: 3.5,
+      sugar: 1.5,
+      body: 3.5
+    },
+    region: {
+      ES: 'Cava secreta · BRUT bar',
+      PT: 'Adega secreta · BRUT bar',
+      EN: 'Secret Cellar · BRUT bar',
+      RU: 'Тайник погреба · BRUT bar'
+    },
+    regionDescription: {
+      ES: 'Desde viñedos de altura de Mendoza hasta las cavas de Champagne: cada noche una botella distinta espera su último brindis.',
+      PT: 'Dos vinhedos de altitude de Mendoza às caves de Champagne: toda noite uma garrafa diferente espera seu último brinde.',
+      EN: 'From high-altitude Mendoza vineyards to the cellars of Champagne: every night a different open bottle awaits its final toast.',
+      RU: 'От высокогорных виноградников Мендосы до погребов Шампани — каждый вечер новая открытая бутылка ждёт своего счастливого гостя.'
+    },
+    highlightedRegion: 'none',
+    pairingFoodId: 'duo-brusquetas'
+  },
+  {
     id: 'margarita-para-los-chanchos',
     name: 'Margarita Para\nLos Chanchos',
     category: 'petnat',
@@ -171,8 +210,8 @@ export const WINES_DATA: Wine[] = [
       RU: 'Пет-Нат'
     },
     color: '#D48488',
-    price: 40000,
-    glassPrice: 9000,
+    price: 41000,
+    glassPrice: 10000,
     tags: ['#PetNat', '#Natural', '#SinFiltrar', '#ValleDeUco', '#Mendoza'],
     imageUrl: '/images/wines/Margarita Para Los Chanchos.png',
     descriptions: {
@@ -203,6 +242,9 @@ export const WINES_DATA: Wine[] = [
   },
   {
     id: 'le-petit-voyage-pet-nat',
+    glassPrice: 9000,
+    isSoloHoy: true,
+    isGold: true,
     name: 'Le Petit Voyage\nPet-Nat',
     category: 'petnat',
     style: {
@@ -212,7 +254,7 @@ export const WINES_DATA: Wine[] = [
       RU: 'Пет-Нат Криолья'
     },
     color: '#CF7E83',
-    price: 42000,
+    price: 40000,
     tags: ['#PetNat', '#Criolla', '#Natural', '#Tupungato', '#ValleDeUco'],
     imageUrl: '/images/wines/Le Petit Voyage Pet-Nat.png',
     descriptions: {
@@ -245,7 +287,6 @@ export const WINES_DATA: Wine[] = [
     id: 'alpamanta-breva-petit-verdot',
     name: 'Breva Petit Verdot\nBlanc de Noir Alpamanta',
     category: 'petnat',
-    hidden: true,
     style: {
       ES: 'Pet-Nat Biodinámico',
       PT: 'Pet-Nat Biodinâmico',
@@ -286,7 +327,6 @@ export const WINES_DATA: Wine[] = [
     id: 'alpamanta-breva-criolla-grande',
     name: 'Breva Criolla Grande\nAlpamanta',
     category: 'petnat',
-    hidden: false,
     style: {
       ES: 'Pet-Nat Biodinámico',
       PT: 'Pet-Nat Biodinâmico',
@@ -295,7 +335,6 @@ export const WINES_DATA: Wine[] = [
     },
     color: '#C57E8D',
     price: 45000,
-    glassPrice: 11000,
     tags: ['#PetNat', '#CriollaGrande', '#Biodinamico', '#ValleDeUco', '#Mendoza'],
     imageUrl: '/images/wines/alpamanta breva pet nat rojo.png',
     descriptions: {
@@ -328,6 +367,7 @@ export const WINES_DATA: Wine[] = [
     id: 'cruzat-premier-extra-brut',
     name: 'Cruzat Premier\nExtra Brut',
     category: 'clasico',
+    hidden: true,
     style: {
       ES: 'Método Tradicional',
       PT: 'Método Tradicional',
@@ -368,6 +408,7 @@ export const WINES_DATA: Wine[] = [
     id: 'cruzat-premier-rose-extra-brut',
     name: 'Cruzat Premier\nRosé Extra Brut',
     category: 'clasico',
+    hidden: true,
     style: {
       ES: 'Método Tradicional',
       PT: 'Método Tradicional',
@@ -484,7 +525,7 @@ export const WINES_DATA: Wine[] = [
     },
     highlightedRegion: 'mendoza',
     pairingFoodId: 'set-brut',
-    hidden: true
+    hidden: true,
   },
   {
     id: 'cordero-piel-lobo',
@@ -497,7 +538,7 @@ export const WINES_DATA: Wine[] = [
       RU: 'Шарма'
     },
     color: '#EAE2BB',
-    glassPrice: 8000,
+    glassPrice: 9000,
     tags: ['#MosquitaMuerta', '#ExtraBrut', '#Mendoza'],
     imageUrl: '/images/wines/Cordero con Piel de Lobo Extra Brut.png',
     descriptions: {
@@ -537,7 +578,7 @@ export const WINES_DATA: Wine[] = [
       RU: 'Шарма Полусухое'
     },
     color: '#E2CE92',
-    glassPrice: 8000,
+    glassPrice: 9000,
     tags: ['#DemiSec', '#MosquitaMuerta', '#Mendoza'],
     imageUrl: '/images/wines/Cordero Con Piel Del Lobo Demi-sec.webp',
     descriptions: {
@@ -577,7 +618,7 @@ export const WINES_DATA: Wine[] = [
       RU: 'Метод Шарма Blanc de Blancs'
     },
     color: '#EAE7B1',
-    price: 42000,
+    price: 46000,
     tags: ['#BlancDeBlancs', '#MetodoCharmat', '#Chardonnay', '#ValleDeUco', '#Mendoza'],
     descriptions: {
       ES: 'Espumoso 100% Chardonnay elaborado en el Valle de Uco. De color amarillo leve con destellos verdosos, espuma persistente y burbujas delicadas. Aroma frutado con notas de manzana verde, ananá y un sutil toque mineral, con una entrada en boca sumamente fresca, vibrante acidez natural y gran complejidad. (12,4% alc., acidez 7,2 g/l, azúcar 6,5 g/l, 60 días sobre lías).',
@@ -684,6 +725,46 @@ export const WINES_DATA: Wine[] = [
     pairingFoodId: 'hot-dog-royal-shrimp'
   },
   {
+    id: 'salentein-extra-brut-magnum',
+    name: 'Salentein Cuvée Excepcionnelle\nExtra Brut Magnum',
+    category: 'clasico',
+    style: {
+      ES: 'Método Charmat Extra Brut Magnum',
+      PT: 'Método Charmat Extra Brut Magnum',
+      EN: 'Charmat Method Extra Brut Magnum',
+      RU: 'Метод Шарма Extra Brut Магнум'
+    },
+    color: '#F7C5B5',
+    price: 84000,
+    tags: ['#Magnum', '#ExtraBrut', '#MetodoCharmat', '#Chardonnay', '#PinotNoir', '#ValleDeUco', '#Mendoza'],
+    imageUrl: '/images/wines/Salentein Extra Brut.png',
+    descriptions: {
+      ES: 'Formato especial Magnum (el doble de una botella estándar), ideal para compartir y celebraciones. Corte 60% Chardonnay y 40% Pinot Noir del Valle de Uco. Despliega aromas cítricos, manzana verde y frutos rojos como cereza y frambuesa con una sutil nota de pan tostado. En botella Magnum la evolución de las burbujas es aún más fina y sedosa. (12,2% alc., acidez 6,9 g/l, azúcar 9 g/l, 60 días sobre lías).',
+      PT: 'Formato especial Magnum (o dobro de uma garrafa padrão), ideal para compartilhar e brindar. Corte 60% Chardonnay e 40% Pinot Noir do Valle de Uco. Aromas cítricos, maçã verde e frutas vermelhas frescas com toque sutil de pão tostado. O formato magnum proporciona uma perlage ainda mais fina e sedosa.',
+      EN: 'Special Magnum format (double the standard bottle), ideal for sharing and celebrations. Blend of 60% Chardonnay and 40% Pinot Noir from the high Uco Valley. Notes of citrus, green apple, fresh cherries, and delicate toasted brioche. The magnum bottle creates even finer, silkier effervescence (12.2% ABV, acidity 6.9 g/l, sugar 9 g/l, 60 days on lees).',
+      RU: 'Праздничный формат Магнум (вдвое больше обычной бутылки), идеален для компании и торжества. Бленд 60% Шардоне и 40% Пино Нуар из долины Уко. Цитрусовые ноты, зеленое яблоко и свежие красные ягоды (вишня, малина) с тонким нюансом тостов. В магнуме перляж раскрывается еще тоньше и шелковистее (12,2% алк., кислотность 6,9 г/л, сахар 9 г/л, 60 дней выдержки на осадке).'
+    },
+    stats: {
+      acidity: 3.9,
+      sugar: 1.8,
+      body: 3.5
+    },
+    region: {
+      ES: 'Valle de Uco, Mendoza',
+      PT: 'Valle de Uco, Mendoza',
+      EN: 'Uco Valley, Mendoza',
+      RU: 'Валле-де-Уко, Мендоса'
+    },
+    regionDescription: {
+      ES: 'Corte de Chardonnay y Pinot Noir de parcelas seleccionadas en Finca El Oasis (Tunuyán), ubicadas entre 1100 y 1200 m.s.n.m., con crianza de 60 días sobre lías en botella Magnum.',
+      PT: 'Corte de Chardonnay e Pinot Noir de parcelas na Finca El Oasis (Tunuyán), entre 1100 e 1200 m de altitude, formato Magnum.',
+      EN: 'Chardonnay and Pinot Noir blend from selected parcels at Finca El Oasis (Tunuyán), 1,100–1,200 m.a.s.l., presented in a Magnum bottle.',
+      RU: 'Ассамбляж Шардоне и Пино Нуар с отборных участков Finca El Oasis (Тунуян) на высоте 1100–1200 м н.у.м., благородный формат Магнум.'
+    },
+    highlightedRegion: 'mendoza',
+    pairingFoodId: 'hot-dog-royal-shrimp'
+  },
+  {
     id: 'salentein-doux',
     name: 'Salentein Cuvée Excepcionnelle\nDoux',
     category: 'clasico',
@@ -723,6 +804,46 @@ export const WINES_DATA: Wine[] = [
     pairingFoodId: 'croissant-crema-limon'
   },
   {
+    id: 'alyda-van-salentein-brut-nature',
+    name: 'Alyda Van Salentein',
+    category: 'clasico',
+    style: {
+      ES: 'Cuvée Prestige Brut Nature',
+      PT: 'Cuvée Prestige Brut Nature',
+      EN: 'Cuvée Prestige Brut Nature',
+      RU: 'Cuvée Prestige Brut Nature'
+    },
+    color: '#F4C6C0',
+    price: 53000,
+    imageUrl: '/images/wines/Alyda Brut Nature.png',
+    tags: ['#BrutNature', '#CuveePrestige', '#Salentein', '#ValleDeUco', '#Mendoza'],
+    descriptions: {
+      ES: 'Espumoso Cuvée Prestige elaborado con uvas Pinot Noir (50%), Chardonnay (45%) y Pinot Meunier (5%) del Valle de Uco. De color rosado tenue brillante y burbuja fina y persistente. Despliega aromas elegantes a frutos rojos frescos, durazno, brioche y frutos secos, con una boca fresca, cremosa y de gran estructura.',
+      PT: 'Espumante Cuvée Prestige elaborado com uvas Pinot Noir (50%), Chardonnay (45%) e Pinot Meunier (5%) do Valle de Uco. De cor rosado suave brilhante e borbulhas finas e persistentes. Revela aromas elegantes de frutas vermelhas frescas, pêssego, brioche e frutos secos, com um paladar fresco, cremoso e de grande estrutura.',
+      EN: 'Cuvée Prestige sparkling wine crafted from Pinot Noir (50%), Chardonnay (45%), and Pinot Meunier (5%) grapes from the Uco Valley. Luminous pale rosé hue with fine, persistent bubbles. Expresses elegant aromas of fresh red berries, peach, brioche, and nuts, with a fresh, creamy, and well-structured palate.',
+      RU: 'Игристое вино Cuvée Prestige из сортов Пино Нуар (50%), Шардоне (45%) и Пино Менье (5%) из долины Уко. Сияющий нежно-розовый цвет с тонким и стойким перляжем. Раскрывается элегантными ароматами свежих красных ягод, персика, бриоши и орехов; во вкусе свежее, сливочное и превосходно структурированное.'
+    },
+    stats: {
+      acidity: 4.2,
+      sugar: 1.2,
+      body: 4.3
+    },
+    region: {
+      ES: 'Tunuyán, Valle de Uco, Mendoza',
+      PT: 'Tunuyán, Valle de Uco, Mendoza',
+      EN: 'Tunuyán, Uco Valley, Mendoza',
+      RU: 'Тунуян, Валле-де-Уко, Мендоса'
+    },
+    regionDescription: {
+      ES: 'Viñedos de altura al pie de la Cordillera de los Andes en el Valle de Uco, donde la amplitud térmica aporta frescura y elegancia natural.',
+      PT: 'Vinhedos de altitude ao pé da Cordilheira dos Andes no Valle de Uco, onde a amplitude térmica traz frescor e elegância natural.',
+      EN: 'High-altitude vineyards at the foot of the Andes Mountains in the Uco Valley, where wide thermal amplitude brings natural freshness and elegance.',
+      RU: 'Высокогорные виноградники у подножия Анд в долине Уко, где значительные перепады температур дарят вину природную свежесть и элегантность.'
+    },
+    highlightedRegion: 'mendoza',
+    pairingFoodId: 'crepes-caviar-queso-crema'
+  },
+  {
     id: 'nieto-senetiner-0',
     name: 'Nieto Senetiner\nBrut 0%',
     category: 'sinAlcohol',
@@ -733,8 +854,8 @@ export const WINES_DATA: Wine[] = [
       RU: 'Безалкогольное игристое'
     },
     color: '#EAE3C0',
-    price: 45000,
-    glassPrice: 10000,
+    price: 47000,
+    glassPrice: 11000,
     tags: ['#SinAlcohol', '#0Porciento', '#LujánDeCuyo', '#Mendoza'],
     imageUrl: '/images/wines/Nieto Senetiner 0%.png',
     descriptions: {
@@ -885,46 +1006,6 @@ export const WINES_DATA: Wine[] = [
     pairingFoodId: 'hot-dog-royal-shrimp'
   },
   {
-    id: 'antro-burbujas',
-    name: 'Antro Burbujas',
-    category: 'autor',
-    style: {
-      ES: 'Método Charmat',
-      PT: 'Método Charmat',
-      EN: 'Charmat Method',
-      RU: 'Шарма'
-    },
-    color: '#E6D79E',
-    price: 31000,
-    tags: ['#Semillon', '#PedroGimenez', '#ValleDeUco', '#EdicionLimitada'],
-    imageUrl: '/images/wines/Antro Burbujas.png',
-    descriptions: {
-      ES: 'Espumoso fresco y vibrante elaborado a partir de 50% Semillón y 50% Pedro Giménez. Edición limitada de solo 3.500 botellas con gran acidez y perfil cítrico.',
-      PT: 'Espumante fresco e vibrante de 50% Semillón e 50% Pedro Giménez. Edição limitada de 3.500 garrafas com excelente perfil cítrico.',
-      EN: 'Crisp artisanal sparkling blend of 50% Semillón & 50% Pedro Giménez. Limited run of 3,500 bottles featuring bright citrus and floral freshness.',
-      RU: 'Свежее авторское игристое из 50% Семильон и 50% Педро Хименес. Лимитированный тираж всего 3500 бутылок.'
-    },
-    stats: {
-      acidity: 4,
-      sugar: 1.5,
-      body: 3
-    },
-    region: {
-      ES: 'La Consulta, Valle de Uco, Mendoza',
-      PT: 'La Consulta, Valle de Uco, Mendoza',
-      EN: 'La Consulta, Uco Valley, Mendoza',
-      RU: 'Ла Консульта, Валле-де-Уко, Мендоса'
-    },
-    regionDescription: {
-      ES: 'Viñas antiguas en La Consulta a más de 1.050 msnm.',
-      PT: 'Vinhedos antigos em La Consulta a 1.050m de altitude.',
-      EN: 'Old vines in La Consulta situated at 1,050 meters above sea level.',
-      RU: 'Старые лозы в Ла Консульте на высоте 1050 м над уровнем моря.'
-    },
-    highlightedRegion: 'mendoza',
-    pairingFoodId: 'duo-brusquetas'
-  },
-  {
     id: 'il-pazzo-moscato-giallo',
     name: 'Il Pazzo\nMoscato Giallo',
     category: 'autor',
@@ -1009,6 +1090,7 @@ export const WINES_DATA: Wine[] = [
     id: 'cruzat-premier-nature',
     name: 'Cruzat Premier\nNature',
     category: 'clasico',
+    hidden: true,
     style: {
       ES: 'Método Tradicional Nature',
       PT: 'Método Tradicional Nature',
@@ -1049,6 +1131,7 @@ export const WINES_DATA: Wine[] = [
     id: 'cruzat-ice',
     name: 'Cruzat Ice',
     category: 'clasico',
+    hidden: true,
     style: {
       ES: 'Método Tradicional Dulce',
       PT: 'Método Tradicional Doce',
@@ -1089,6 +1172,7 @@ export const WINES_DATA: Wine[] = [
     id: 'cruzat-naranjo',
     name: 'Cruzat Naranjo',
     category: 'autor',
+    hidden: true,
     style: {
       ES: 'Espumoso Naranjo Ancestral',
       PT: 'Espumante Laranja Ancestral',
@@ -1166,6 +1250,46 @@ export const WINES_DATA: Wine[] = [
     pairingFoodId: 'duo-brusquetas'
   },
   {
+    id: 'prima-prova-nature',
+    name: 'Prima Prova\nMoscato Giallo Nature',
+    category: 'autor',
+    style: {
+      ES: 'Moscato Giallo Nature Oceánico',
+      PT: 'Moscato Giallo Nature Oceânico',
+      EN: 'Oceanic Moscato Giallo Nature',
+      RU: 'Океаническое Москато Джалло Натюр'
+    },
+    color: '#EDE5BE',
+    price: 52000,
+    tags: ['#PrimaProva', '#MoscatoGiallo', '#Nature', '#MarDelPlata', '#Oceanico'],
+    imageUrl: '/images/wines/Moscato Prima Prova.png',
+    descriptions: {
+      ES: 'Singular espumoso Nature elaborado con uvas Moscato Giallo en la costa atlántica (Mar del Plata). Notas a jazmín, durazno blanco, lima y una fresca mineralidad salina.',
+      PT: 'Espumante Nature singular de uvas Moscato Giallo da costa atlântica de Mar del Plata. Jasmim, pêssego branco, lima e marcante mineralidade salina.',
+      EN: 'Unique Nature sparkling wine crafted from coastal Moscato Giallo grapes in Mar del Plata. Jasmine blossoms, white peach, lime, and crisp oceanic minerality.',
+      RU: 'Уникальное игристое Натюр из сорта Москато Джалло с океанического терруара Мар-дель-Плата. Ноты жасмина, белого персика, лайма и бодрящая солоновато-морская свежесть.'
+    },
+    stats: {
+      acidity: 4.4,
+      sugar: 0.8,
+      body: 3.4
+    },
+    region: {
+      ES: 'Sierras del Atlántico, Mar del Plata',
+      PT: 'Sierras del Atlántico, Mar del Plata',
+      EN: 'Sierras del Atlántico, Mar del Plata',
+      RU: 'Сьеррас-дель-Атлантико, Мар-дель-Плата'
+    },
+    regionDescription: {
+      ES: 'Viñedos marítimos en las sierras bonaerenses donde el Atlántico aporta un carácter fresco y salino inconfundible.',
+      PT: 'Vinhedos marítimos nas serras costeiras com frescor atlântico inconfundível.',
+      EN: 'Coastal vineyards in Buenos Aires where Atlantic ocean breezes impart a distinct saline freshness.',
+      RU: 'Приморские виноградники в Сьеррас-дель-Атлантико, где близость океана рождает уникальную минеральность и свежесть.'
+    },
+    highlightedRegion: 'buenos_aires',
+    pairingFoodId: 'spaghetti-pesto-stracciatella'
+  },
+  {
     id: 'veuve-clicquot-yellow-label',
     name: 'Veuve Clicquot\nYellow Label Brut',
     category: 'clasico',
@@ -1203,45 +1327,6 @@ export const WINES_DATA: Wine[] = [
       RU: 'Исторический дом, основанный в 1772 году в Реймсе.'
     },
     highlightedRegion: 'none',
-    pairingFoodId: 'set-brut'
-  },
-  {
-    id: 'vinalba-malbec',
-    name: 'Viñalba\nMalbec',
-    category: 'tinto',
-    style: {
-      ES: 'Tinto Tranquilo 100% Malbec',
-      PT: 'Vinho Tinto 100% Malbec',
-      EN: 'Still Red Wine 100% Malbec',
-      RU: 'Красное сухое 100% Мальбек'
-    },
-    color: '#751528',
-    price: 30000,
-    tags: ['#Malbec', '#Tinto', '#ValleDeUco', '#Mendoza', '#Cosecha2024', '#VinoDeAltura'],
-    descriptions: {
-      ES: 'Rojo rubí brillante con destellos violáceos. En nariz despliega aromas frescos a cerezas negras y regaliz. En boca presenta excelente estructura y volumen, con una explosión de frutos rojos y bayas oscuras especiadas. 100% Malbec de viñedos a 1.200 m s.n.m. en Valle de Uco, con maceración en frío por 4 días a 10°C, 3 remontajes diarios, 20 días de maceración total y fermentación maloláctica y crianza en tanques de acero inoxidable.',
-      PT: 'Vermelho rubi brilhante com reflexos violáceos. Aroma fresco de cerejas pretas e alcaçuz. Em boca revela ótima estrutura, sendo rico e envolvente, repleto de frutas vermelhas e escuras picantes. 100% Malbec de vinhedos a 1.200 m de altitude no Vale do Uco, colheita mecânica, maceração a frio por 4 dias a 10°C, vinificação e maturação em tanques de aço inoxidável.',
-      EN: 'Ruby red color with violet shiny tones. Fresh nose of black cherries and liquorice. Well-structured, rich on the palate, bursting with spicy red and dark fruits. 100% Malbec (Vintage 2024) from high-altitude parcels at 1,200 m.a.s.l. in the Uco Valley on sandy-silty soils and stony subsoil. Cold maceration during 4 days at 10°C, 3 pump-overs a day, 20 days maceration at 26°C, malolactic fermentation and aging in stainless steel tanks.',
-      RU: 'Яркий рубиново-красный цвет с фиолетовыми переливами. Свежий аромат спелой черной черешни и лакрицы. Обладает превосходной структурой, богатым и сочным вкусом со взрывом пряных красных и темных ягод. 100% Мальбек урожая 2024 года с высокогорных участков долины Уко (1200 м н.у.м.) на песчано-илистых почвах с каменистым подпочвенным слоем. 4 дня холодной мацерации при 10°C, ремонтаж 3 раза в день, мацерация 20 дней при 26°C, малолактическая ферментация и выдержка в стальных емкостях.'
-    },
-    stats: {
-      acidity: 3.5,
-      sugar: 1,
-      body: 4
-    },
-    region: {
-      ES: 'Valle de Uco, Mendoza (1.200 m s.n.m.)',
-      PT: 'Vale do Uco, Mendoza (1.200 m de altitude)',
-      EN: 'Uco Valley, Mendoza (1,200 m.a.s.l.)',
-      RU: 'Долина Уко, Мендоса (1200 м н.у.м.)'
-    },
-    regionDescription: {
-      ES: 'Viñedos a 1.200 m s.n.m. en suelos areno-limosos con subsuelo pedregoso en Valle de Uco. Cosecha mecánica, maceración en frío y crianza en tanques de acero inoxidable.',
-      PT: 'Vinhedos a 1.200 m de altitude em solos franco-arenosos com subsolo pedregoso no Vale do Uco. Colheita mecânica, maceração a frio e estágio em tanques de aço inoxidável.',
-      EN: 'Different parcels at 1,200 m.a.s.l. on sandy-silty soils and stony subsoil in the Uco Valley. Mechanical harvest, cold maceration, and aging in stainless steel tanks.',
-      RU: 'Участки на высоте 1200 м на песчано-илистых почвах с каменистой подпочвой в долине Уко. Механический сбор, холодная мацерация и выдержка в стальных резервуарах.'
-    },
-    highlightedRegion: 'mendoza',
     pairingFoodId: 'set-brut'
   },
   {
@@ -1335,8 +1420,8 @@ export const WINES_DATA: Wine[] = [
       RU: 'Шарма Розовое Сладкое'
     },
     color: '#E8A598',
-    glassPrice: 8000,
-    price: 35000,
+    glassPrice: 9000,
+    price: 40000,
     tags: ['#Rosado', '#Dulce', '#Piedras202', '#LujanDeCuyo', '#Mendoza'],
     imageUrl: '/images/wines/Piedras Rose.png',
     descriptions: {
@@ -1367,6 +1452,7 @@ export const WINES_DATA: Wine[] = [
   },
   {
     id: 'piedras-202-brut',
+    hidden: true,
     name: 'Piedras 202\nBrut',
     category: 'clasico',
     style: {
@@ -1447,6 +1533,7 @@ export const WINES_DATA: Wine[] = [
   },
   {
     id: 'piedras-202-demi-sec',
+    hidden: true,
     name: 'Piedras 202\nDemi Sec',
     category: 'clasico',
     style: {
@@ -1487,6 +1574,7 @@ export const WINES_DATA: Wine[] = [
   },
   {
     id: 'colosso-malbec-blanco',
+    hidden: true,
     name: 'Colosso Indomable\nMalbec Blanco',
     category: 'clasico',
     style: {
@@ -1497,9 +1585,6 @@ export const WINES_DATA: Wine[] = [
     },
     color: '#F5EAE1',
     price: 42000,
-    glassPrice: 12000,
-    isSoloHoy: false,
-    isGold: false,
     tags: ['#MetodoChampenoise', '#BlancDeMalbec', '#36MesesLias', '#LosChacayes', '#ColossoWines', '#Indomable', '#Mendoza'],
     imageUrl: '/images/wines/indomable blanc malbec.png',
     descriptions: {
@@ -1540,9 +1625,6 @@ export const WINES_DATA: Wine[] = [
     },
     color: '#F2BCB4',
     price: 42000,
-    glassPrice: 12000,
-    isSoloHoy: false,
-    isGold: false,
     tags: ['#MetodoChampenoise', '#RoseDeMalbec', '#Rosado', '#30MesesLias', '#FincaElPeral', '#ColossoWines', '#Indomable', '#Mendoza'],
     imageUrl: '/images/wines/indomable rose malbec.png',
     descriptions: {
@@ -1595,7 +1677,7 @@ export const FOOD_DATA: Food[] = [
       EN: ['Artisanal brioche bun', 'Velvety crab cream', 'Sautéed shrimp', 'Red caviar', 'Fresh microgreens'],
       RU: ['Булочка бриошь', 'Крабовый крем', 'Обжаренные креветки', 'Красная икра', 'Свежая микрозелень']
     },
-    price: 17000,
+    price: 19000,
     type: 'food',
     imageUrl: '/images/food/Hot Dog Shrimp.png',
     pairingDrinkIds: ['terpenica', 'passion-spark']
@@ -1620,10 +1702,10 @@ export const FOOD_DATA: Food[] = [
       EN: ['5-hour slow-roasted beef', 'Crispy artisanal bun', 'Honey-mustard sauce', 'Caramelized onions', 'Pickled cucumber slices'],
       RU: ['Говядина 5-часового запекания', 'Хрустящая булочка', 'Горчично-медовый соус', 'Карамелизированный лук', 'Слайсы маринованного огурца']
     },
-    price: 20000,
+    price: 21000,
     type: 'food',
     imageUrl: '/images/food/hot-dog-carne-desmechada.png',
-    pairingDrinkIds: ['cruzat-premier-extra-brut', 'cordero-piel-lobo']
+    pairingDrinkIds: ['cordero-piel-lobo', 'margarita-para-los-chanchos']
   },
   {
     id: 'crepes-caviar-queso-crema',
@@ -1645,59 +1727,10 @@ export const FOOD_DATA: Food[] = [
       EN: ['Three Slavic-style crêpes', 'Red caviar', 'Dill cream'],
       RU: ['Три блина в славянской традиции', 'Красная икра', 'Сливочный крем с укропом']
     },
-    price: 18000,
+    price: 19000,
     type: 'food',
     imageUrl: '/images/food/Crepes.png',
     pairingDrinkIds: ['cruzat-premier-nature', 'french-75']
-  },
-  {
-    id: 'pasta-negra-mejillones',
-    name: {
-      ES: 'Fettuccine negro con mejillones y salsa de trufa',
-      PT: 'Fettuccine negro com mexilhões e molho de trufas',
-      EN: 'Black Fettuccine with Mussels & Truffle Sauce',
-      RU: 'Черные феттуччине с мидиями и трюфельным соусом'
-    },
-    descriptions: {
-      ES: 'Pasta artesanal con tinta de calamar, mejillones frescos en salsa suave de ajo, crema y aceite de trufa blanca.',
-      PT: 'Massa fresca com tinta de lula, mexilhões frescos em molho de alho suave, creme e azeite trufado.',
-      EN: 'Squid-ink artisanal pasta served with fresh mussels in a delicate garlic cream and white truffle oil sauce.',
-      RU: 'Феттуччине с чернилами каракатицы, свежими мидиями в сливочно-чесночном соусе с белым трюфелем.'
-    },
-    ingredients: {
-      ES: ['Fettuccine con tinta de calamar', 'Mejillones patagónicos frescos', 'Crema de leche y ajo suave', 'Aceite de trufa blanca', 'Parmesano estacionado'],
-      PT: ['Fettuccine com tinta de lula', 'Mexilhões patagônicos frescos', 'Creme de leite e alho suave', 'Azeite de trufa branca', 'Parmesão'],
-      EN: ['Squid-ink fettuccine', 'Fresh Patagonian mussels', 'Garlic and fresh cream sauce', 'White truffle oil', 'Aged parmesan'],
-      RU: ['Феттуччине с чернилами каракатицы', 'Свежие патагонские мидии', 'Сливочно-чесночный соус', 'Масло белого трюфеля', 'Выдержанный пармезан']
-    },
-    price: 17000,
-    type: 'food',
-    imageUrl: '/images/food/pasta-negra-mejillones.png',
-    pairingDrinkIds: ['cruzat-naranjo']
-  },
-  {
-    id: 'ensalada-mejillones',
-    name: {
-      ES: 'Ensalada de Mejillones',
-      PT: 'Salada de Mexilhões',
-      EN: 'Mussel Salad',
-      RU: 'Салат с мидиями'
-    },
-    descriptions: {
-      ES: 'Mejillones frescos servidos sobre un colchón de rúcula fresca, lajas de queso parmesano estacionado, tomates cherry dulces y vinagreta artesanal de mostaza y miel.',
-      PT: 'Mexilhões frescos servidos sobre uma cama de rúcula fresca, lascas de queijo parmesão maturado, tomates-cereja e molho especial de mostarda e mel.',
-      EN: 'Fresh tender mussels served over a bed of baby arugula, shaved aged parmesan petals, sweet cherry tomatoes, and house honey-mustard dressing.',
-      RU: 'Свежие мидии на подушке из сочной рукколы с лепестками выдержанного пармезана, сладкими томатами черри и фирменной горчично-медовой заправкой.'
-    },
-    ingredients: {
-      ES: ['Mejillones frescos', 'Rúcula fresca', 'Lajas de queso parmesano', 'Tomates cherry dulces', 'Aderezo de mostaza y miel'],
-      PT: ['Mexilhões frescos', 'Rúcula fresca', 'Lascas de queijo parmesão', 'Tomates cereja doces', 'Molho de mostarda e mel'],
-      EN: ['Fresh mussels', 'Fresh baby arugula', 'Shaved parmesan petals', 'Sweet cherry tomatoes', 'Honey-mustard dressing'],
-      RU: ['Свежие мидии', 'Сочная руккола', 'Лепестки пармезана', 'Сладкие томаты черри', 'Горчично-медовая заправка']
-    },
-    price: 13000,
-    type: 'food',
-    pairingDrinkIds: ['cruzat-premier-nature', 'cruzat-naranjo', 'colosso-malbec-blanco']
   },
   {
     id: 'spaghetti-pesto-stracciatella',
@@ -1719,10 +1752,107 @@ export const FOOD_DATA: Food[] = [
       EN: ['Artisanal penne al dente', 'Fresh basil pesto', 'Velvety stracciatella', 'Confit cherry tomatoes', 'Toasted pine nuts', 'Extra virgin olive oil'],
       RU: ['Пенне al dente', 'Свежий генуэзский базиликовый песто', 'Нежная страчателла', 'Вяленые томаты черри', 'Кедровые орехи', 'Оливковое масло Extra Virgin']
     },
-    price: 15000,
+    price: 17000,
     type: 'food',
     imageUrl: '/images/food/spaghetti-pesto-stracciatella.png',
     pairingDrinkIds: ['il-pazzo-moscato-giallo', 'castel-conegliano-glera']
+  },
+  {
+    id: 'pasta-negra-mejillones',
+    name: {
+      ES: 'Fettuccine negro con mejillones y salsa de trufa',
+      PT: 'Fettuccine negro com mexilhões e molho de trufas',
+      EN: 'Black Fettuccine with Mussels & Truffle Sauce',
+      RU: 'Черные феттуччине с мидиями и трюфельным соусом'
+    },
+    descriptions: {
+      ES: 'Pasta artesanal con tinta de calamar, mejillones frescos en salsa suave de ajo, crema y aceite de trufa blanca.',
+      PT: 'Massa fresca com tinta de lula, mexilhões frescos em molho de alho suave, creme e azeite trufado.',
+      EN: 'Squid-ink artisanal pasta served with fresh mussels in a delicate garlic cream and white truffle oil sauce.',
+      RU: 'Феттуччине с чернилами каракатицы, свежими мидиями в сливочно-чесночном соусе с белым трюфелем.'
+    },
+    ingredients: {
+      ES: ['Fettuccine con tinta de calamar', 'Mejillones patagónicos frescos', 'Crema de leche y ajo suave', 'Aceite de trufa blanca', 'Parmesano estacionado'],
+      PT: ['Fettuccine com tinta de lula', 'Mexilhões patagônicos frescos', 'Creme de leite e alho suave', 'Azeite de trufa branca', 'Parmesão'],
+      EN: ['Squid-ink fettuccine', 'Fresh Patagonian mussels', 'Garlic and fresh cream sauce', 'White truffle oil', 'Aged parmesan'],
+      RU: ['Феттуччине с чернилами каракатицы', 'Свежие патагонские мидии', 'Сливочно-чесночный соус', 'Масло белого трюфеля', 'Выдержанный пармезан']
+    },
+    price: 19000,
+    type: 'food',
+    imageUrl: '/images/food/pasta-negra-mejillones.png',
+    pairingDrinkIds: ['cruzat-naranjo']
+  },
+  {
+    id: 'ostras-1',
+    name: {
+      ES: 'Ostra fresca (1 u.)',
+      PT: 'Ostra fresca (1 un.)',
+      EN: 'Fresh Oyster (1 pc)',
+      RU: 'Устрица (1 шт.)'
+    },
+    descriptions: {
+      ES: 'Ostra viva sobre un colchón de sal marina con gajos de limón fresco. ¡Nada de más!',
+      PT: 'Ostra viva sobre uma cama de sal marinho com fatias de limão fresco. Nada além do essencial!',
+      EN: 'Live oyster served on a bed of sea salt with fresh lemon wedges. Nothing unnecessary!',
+      RU: 'Живые устрицы на подушке из морской соли и дольками лимона. Ничего лишнего!'
+    },
+    ingredients: {
+      ES: ['Ostra viva fresca (1 u.)', 'Colchón de sal marina', 'Gajos de limón fresco'],
+      PT: ['Ostra viva fresca (1 un.)', 'Cama de sal marinho', 'Fatias de limão fresco'],
+      EN: ['Live fresh oyster (1 pc)', 'Bed of sea salt', 'Fresh lemon wedges'],
+      RU: ['Живая свежая устрица (1 шт.)', 'Подушка из морской соли', 'Дольки свежего лимона']
+    },
+    price: 9000,
+    type: 'food',
+    pairingDrinkIds: ['cordero-piel-lobo', 'prima-prova-nature']
+  },
+  {
+    id: 'ostras-set-3',
+    name: {
+      ES: 'Set de Ostras (3 u.)',
+      PT: 'Set de Ostras (3 un.)',
+      EN: 'Oyster Set (3 pcs)',
+      RU: 'Сет устриц (3 шт.)'
+    },
+    descriptions: {
+      ES: 'Ostras vivas sobre un colchón de sal marina con gajos de limón fresco. ¡Nada de más!',
+      PT: 'Ostras vivas sobre uma cama de sal marinho com fatias de limão fresco. Nada além do essencial!',
+      EN: 'Live oysters served on a bed of sea salt with fresh lemon wedges. Nothing unnecessary!',
+      RU: 'Живые устрицы на подушке из морской соли и дольками лимона. Ничего лишнего!'
+    },
+    ingredients: {
+      ES: ['Ostras vivas frescas (3 u.)', 'Colchón de sal marina', 'Gajos de limón fresco'],
+      PT: ['Ostras vivas frescas (3 un.)', 'Cama de sal marinho', 'Fatias de limão fresco'],
+      EN: ['Live fresh oysters (3 pcs)', 'Bed of sea salt', 'Fresh lemon wedges'],
+      RU: ['Живые свежие устрицы (3 шт.)', 'Подушка из морской соли', 'Дольки свежего лимона']
+    },
+    price: 25000,
+    type: 'food',
+    pairingDrinkIds: ['prima-prova-nature', 'salentein-blanc-de-blancs', 'veuve-clicquot-yellow-label']
+  },
+  {
+    id: 'ensalada-mejillones',
+    name: {
+      ES: 'Ensalada de Mejillones',
+      PT: 'Salada de Mexilhões',
+      EN: 'Mussel Salad',
+      RU: 'Салат с мидиями'
+    },
+    descriptions: {
+      ES: 'Mejillones frescos servidos sobre un colchón de rúcula fresca, lajas de queso parmesano estacionado, tomates cherry dulces y vinagreta artesanal de mostaza y miel.',
+      PT: 'Mexilhões frescos servidos sobre uma cama de rúcula fresca, lascas de queijo parmesão maturado, tomates-cereja e molho especial de mostarda e mel.',
+      EN: 'Fresh tender mussels served over a bed of baby arugula, shaved aged parmesan petals, sweet cherry tomatoes, and house honey-mustard dressing.',
+      RU: 'Свежие мидии на подушке из сочной рукколы с лепестками выдержанного пармезана, сладкими томатами черри и фирменной горчично-медовой заправкой.'
+    },
+    ingredients: {
+      ES: ['Mejillones frescos', 'Rúcula fresca', 'Lajas de queso parmesano', 'Tomates cherry dulces', 'Aderezo de mostaza y miel'],
+      PT: ['Mexilhões frescos', 'Rúcula fresca', 'Lascas de queijo parmesão', 'Tomates cereja doces', 'Molho de mostarda e mel'],
+      EN: ['Fresh mussels', 'Fresh baby arugula', 'Shaved parmesan petals', 'Sweet cherry tomatoes', 'Honey-mustard dressing'],
+      RU: ['Свежие мидии', 'Сочная руккола', 'Лепестки пармезана', 'Сладкие томаты черри', 'Горчично-медовая заправка']
+    },
+    price: 15000,
+    type: 'food',
+    pairingDrinkIds: ['cruzat-premier-nature', 'cruzat-naranjo', 'colosso-malbec-blanco']
   },
   {
     id: 'duo-brusquetas',
@@ -1744,7 +1874,7 @@ export const FOOD_DATA: Food[] = [
       EN: ['Artisanal sourdough toast', 'House-cured salmon', 'Cream cheese with fresh dill', 'Velvety stracciatella', 'Homemade basil pesto', 'Warm cherry tomatoes'],
       RU: ['Хрустящий тартин на закваске', 'Слабосоленый лосось шеф-посола', 'Творожный сыр со свежим укропом', 'Сливочная страчателла', 'Базиликовый песто', 'Вяленые томаты']
     },
-    price: 11000,
+    price: 13000,
     type: 'food',
     imageUrl: '/images/food/duo-brusquetas.png',
     pairingDrinkIds: ['alpamanta-breva-criolla-grande', 'cordero-piel-lobo']
@@ -1769,13 +1899,14 @@ export const FOOD_DATA: Food[] = [
       EN: ['Selection of aged hard cheeses (Parmesan & Aged Gouda)', 'Prosciutto crudo', 'Artisanal sourdough crisps', 'Housemade basil pesto', 'Extra virgin olive oil & balsamic glaze'],
       RU: ['Выдержанные сыры (пармезан и старый гауда)', 'Испанский хамон крудо', 'Хрустящие тосты на закваске', 'Домашний песто', 'Оливковое масло Extra Virgin и бальзамический крем']
     },
-    price: 18000,
+    price: 22000,
     type: 'food',
     imageUrl: '/images/food/set-brut.png',
     pairingDrinkIds: ['chandon-extra-brut', 'cordero-piel-lobo']
   },
   {
     id: 'croissant-crema-limon',
+    hidden: true,
     name: {
       ES: 'Medialuna con Crema de Limón al Espumoso',
       PT: 'Medialuna com Creme de Limão ao Espumante',
@@ -1802,6 +1933,7 @@ export const FOOD_DATA: Food[] = [
   },
   {
     id: 'croissant-crema-pistacho',
+    hidden: true,
     name: {
       ES: 'Medialuna con Crema de Pistacho al Espumoso',
       PT: 'Medialuna com Creme de Pistache ao Espumante',
@@ -1827,6 +1959,83 @@ export const FOOD_DATA: Food[] = [
     pairingDrinkIds: ['cruzat-ice', 'cordero-piel-lobo-demi-sec']
   },
 
+  // --- BRUNCH MENU ---
+  {
+    id: 'waffles-salmon-huevo-poche',
+    name: {
+      ES: 'Waffles con salmón y huevo poché',
+      PT: 'Waffles com salmão e ovo pochê',
+      EN: 'Waffles with Salmon & Poached Egg',
+      RU: 'Вафли с лососем и яйцом пашот'
+    },
+    descriptions: {
+      ES: 'Dos waffles salados recién horneados, intercalados con queso crema, salmón curado y huevo poché, bañados en salsa holandesa.',
+      PT: 'Dois waffles salgados recém-assados, intercalados com cream cheese, salmão curado e ovo pochê, regados com molho hollandaise.',
+      EN: 'Two freshly baked savory waffles layered with cream cheese, house-cured salmon, and poached egg, finished with hollandaise sauce.',
+      RU: 'Две свежеиспечённые несладкие вафли со сливочным сыром, слабосолёным лососем и яйцом пашот под голландским соусом.'
+    },
+    ingredients: {
+      ES: ['Waffles salados recién horneados', 'Queso crema', 'Salmón curado', 'Huevo poché', 'Salsa holandesa'],
+      PT: ['Waffles salgados recém-assados', 'Cream cheese', 'Salmão curado', 'Ovo pochê', 'Molho hollandaise'],
+      EN: ['Freshly baked savory waffles', 'Cream cheese', 'House-cured salmon', 'Poached egg', 'Hollandaise sauce'],
+      RU: ['Свежеиспечённые несладкие вафли', 'Сливочный сыр', 'Слабосолёный лосось', 'Яйцо пашот', 'Голландский соус']
+    },
+    price: 21000,
+    type: 'food',
+    isBrunch: true,
+    pairingDrinkIds: ['cruzat-premier-nature', 'french-75']
+  },
+  {
+    id: 'avocado-toast-huevos-revueltos',
+    name: {
+      ES: 'Avocado toast con huevos revueltos',
+      PT: 'Avocado toast com ovos mexidos',
+      EN: 'Avocado Toast with Scrambled Eggs',
+      RU: 'Авокадо-тост со скрэмблом'
+    },
+    descriptions: {
+      ES: 'Tostón de pan de masa madre con crema suave, pasta de palta con un sutil toque de ajo, huevos revueltos cremosos y hierbas frescas.',
+      PT: 'Fatia generosa de pão de fermentação natural com creme suave, pasta de abacate com toque sutil de alho, ovos mexidos cremosos e ervas frescas.',
+      EN: 'Thick sourdough toast topped with smooth cream, avocado mash with a subtle hint of garlic, creamy scrambled eggs, and fresh herbs.',
+      RU: 'Тост из хлеба на закваске с нежным кремом, муссом из авокадо с лёгкой ноткой чеснока, сливочным скрэмблом и свежей зеленью.'
+    },
+    ingredients: {
+      ES: ['Pan de masa madre tostado', 'Crema suave', 'Pasta de palta con sutil toque de ajo', 'Huevos revueltos cremosos', 'Hierbas frescas'],
+      PT: ['Pão de fermentação natural tostado', 'Creme suave', 'Pasta de abacate com toque de alho', 'Ovos mexidos cremosos', 'Ervas frescas'],
+      EN: ['Toasted sourdough bread', 'Smooth cream', 'Avocado mash with subtle garlic', 'Creamy scrambled eggs', 'Fresh herbs'],
+      RU: ['Тост на закваске', 'Нежный крем', 'Мусс из авокадо с лёгкой ноткой чеснока', 'Сливочный скрэмбл', 'Свежая зелень']
+    },
+    price: 17000,
+    type: 'food',
+    isBrunch: true,
+    pairingDrinkIds: ['alpamanta-breva-criolla-grande', 'mimosa-rouge']
+  },
+  {
+    id: 'panqueques-dulce-de-leche-frutos',
+    name: {
+      ES: 'Panqueques con dulce de leche y frutos de estación',
+      PT: 'Panquecas com doce de leite e frutas da estação',
+      EN: 'Pancakes with Dulce de Leche & Seasonal Fruit',
+      RU: 'Панкейки с дульсе де лече и сезонными фруктами'
+    },
+    descriptions: {
+      ES: 'Cuatro mini panqueques esponjosos servidos con dips de dulce de leche, miel y fruta fresca de estación.',
+      PT: 'Quatro mini panquecas fofinhas servidas com dips de doce de leite, mel e frutas frescas da estação.',
+      EN: 'Four fluffy mini pancakes served with dips of dulce de leche, honey, and fresh seasonal fruit.',
+      RU: 'Четыре пышных мини-панкейка с соусами дульсе де лече и мёдом, а также свежими сезонными фруктами.'
+    },
+    ingredients: {
+      ES: ['Cuatro mini panqueques esponjosos', 'Dip de dulce de leche', 'Miel pura', 'Fruta fresca de estación'],
+      PT: ['Quatro mini panquecas fofinhas', 'Dip de doce de leite', 'Mel puro', 'Frutas frescas da estação'],
+      EN: ['Four fluffy mini pancakes', 'Dulce de leche dip', 'Pure honey', 'Fresh seasonal fruit'],
+      RU: ['Четыре пышных мини-панкейка', 'Соус дульсе де лече', 'Мёд', 'Свежие сезонные фрукты']
+    },
+    price: 16000,
+    type: 'food',
+    isBrunch: true,
+    pairingDrinkIds: ['cordero-piel-lobo-demi-sec', 'cruzat-ice']
+  },
+
   // --- COCKTAILS & DRINKS ---
   {
     id: 'barberis',
@@ -1842,7 +2051,7 @@ export const FOOD_DATA: Food[] = [
       EN: 'Zero alcohol refreshing sweet-and-sour mocktail: crisp apple, fresh lemon, ginger warmth, and ruby grenadine.',
       RU: 'Освежающий безалкогольный моктейль с кисло-сладким вкусом: яблоко, лимон, согревающий имбирь и рубиновый гренадин.'
     },
-    price: 11000,
+    price: 13000,
     type: 'cocktail',
     isSinAlcohol: true
   },
@@ -1860,7 +2069,7 @@ export const FOOD_DATA: Food[] = [
       EN: 'Sparkling 0% mocktail with non-alcoholic bubbles, passion fruit, pink grapefruit, and vanilla.',
       RU: 'Игристый безалкогольный моктейль с маракуйей, розовым грейпфрутом и мягким ванильным послевкусием.'
     },
-    price: 11000,
+    price: 13000,
     type: 'cocktail',
     isSinAlcohol: true
   },
@@ -1914,7 +2123,7 @@ export const FOOD_DATA: Food[] = [
       EN: 'Italian Aperol, splash of soda, fresh orange slice, and house Extra Brut bubbles.',
       RU: 'Итальянский Aperol, содовая, долька свежего апельсина и фирменное игристое Extra Brut.'
     },
-    price: 11000,
+    price: 12000,
     type: 'cocktail'
   },
   {
@@ -1931,9 +2140,8 @@ export const FOOD_DATA: Food[] = [
       EN: 'Vanilla vodka, passion fruit purée, passion fruit liqueur, served with a side shot of house sparkling wine.',
       RU: 'Ванильная водка, пюре маракуйи, ликер пассифлоры и сайд-шот фирменного сухого игристого.'
     },
-    price: 15000,
+    price: 16000,
     type: 'cocktail',
-    isGold: false
   },
   {
     id: 'strawberry-espumante-sour',
@@ -1951,7 +2159,6 @@ export const FOOD_DATA: Food[] = [
     },
     price: 15000,
     type: 'cocktail',
-    isGold: true,
     badgeText: {
       RU: 'Новинка',
       ES: 'Nuevo',
@@ -1975,7 +2182,6 @@ export const FOOD_DATA: Food[] = [
     },
     price: 15000,
     type: 'cocktail',
-    isGold: true,
     badgeText: {
       RU: 'Новинка',
       ES: 'Nuevo',
@@ -1992,12 +2198,29 @@ export const FOOD_DATA: Food[] = [
       RU: 'Кир Рояль'
     },
     descriptions: {
-      ES: 'Clásico francés sofisticado: licor Crème de Cassis de Dijon y espumoso Extra Brut.',
-      PT: 'Clássico francês com Crème de Cassis e espumante Extra Brut.',
-      EN: 'Sophisticated French classic combining Crème de Cassis de Dijon and house Extra Brut.',
-      RU: 'Изысканная французская классика: ликер Crème de Cassis de Dijon и сухое игристое.'
+      ES: 'Elegante cóctel francés elaborado con licor Crème de Cassis de Dijon y espumoso Extra Brut bien frío.',
+      PT: 'Elegante coquetel francês com licor Crème de Cassis de Dijon e espumante Extra Brut bem gelado.',
+      EN: 'Classic French cocktail made with Crème de Cassis de Dijon liqueur and chilled house Extra Brut.',
+      RU: 'Изысканный французский коктейль на основе ликера Crème de Cassis de Dijon и ледяного сухого игристого Extra Brut.'
     },
-    price: 11000,
+    price: 12000,
+    type: 'cocktail'
+  },
+  {
+    id: 'cold-revenge-spritz',
+    name: {
+      ES: 'Campari Spritz',
+      PT: 'Campari Spritz',
+      EN: 'Campari Spritz',
+      RU: 'Кампари Спритц'
+    },
+    descriptions: {
+      ES: 'Clásico spritz italiano con el toque amargo de Campari, espumoso Extra Brut, golpe de soda y rodaja fresca de naranja.',
+      PT: 'Clássico spritz italiano com o amargor do Campari, espumante Extra Brut, toque de soda e fatia de laranja.',
+      EN: 'Classic Italian spritz crafted with bitter Campari, crisp Extra Brut, a splash of soda water, and a fresh orange slice.',
+      RU: 'Классический итальянский спритц с благородной горчинкой Campari, сухим игристым Extra Brut, содовой и долькой свежего апельсина.'
+    },
+    price: 12000,
     type: 'cocktail'
   },
   {
@@ -2031,7 +2254,7 @@ export const FOOD_DATA: Food[] = [
       EN: 'Patagonian craft gin, fresh lemon juice, simple syrup, and a generous pour of house sparkling.',
       RU: 'Крафтовый патагонский джин, свежий сок лимона, сахарный сироп и сухое игристое.'
     },
-    price: 11000,
+    price: 12000,
     type: 'cocktail'
   },
   {
@@ -2060,12 +2283,29 @@ export const FOOD_DATA: Food[] = [
       RU: 'Джин Тоник'
     },
     descriptions: {
-      ES: 'Gin artesanal de autor, agua tónica premium y garnish botánico a elección (pepino, pomelo o limón).',
-      PT: 'Gin artesanal premium, água tônica selecionada e guarnição botânica.',
-      EN: 'Artisanal craft gin, premium tonic water, with botanical garnish.',
-      RU: 'Крафтовый джин, премиальный тоник и ботанический гарниш (огурец, грейпфрут или лимон).'
+      ES: 'Gin artesanal de autor y agua tónica premium bien fría sobre hielo.',
+      PT: 'Gin artesanal premium e água tônica selecionada bem gelada sobre gelo.',
+      EN: 'Artisanal craft gin and chilled premium tonic water over ice.',
+      RU: 'Классический баланс крафтового джина и охлажденного премиального тоника со льдом.'
     },
-    price: 12000,
+    price: 13000,
+    type: 'cocktail'
+  },
+  {
+    id: 'gin-tonic-pomelo',
+    name: {
+      ES: 'Gin Tonic Pomelo',
+      PT: 'Gin Tônica Pomelo',
+      EN: 'Gin & Tonic Pomelo',
+      RU: 'Джин Тоник Помело'
+    },
+    descriptions: {
+      ES: 'Gin artesanal de autor, agua tónica premium y pomelo rosado fresco.',
+      PT: 'Gin artesanal premium, água tônica selecionada e toranja rosa fresca.',
+      EN: 'Artisanal craft gin, premium tonic water, and fresh ruby grapefruit.',
+      RU: 'Крафтовый джин, премиальный тоник и свежий розовый грейпфрут (помело).'
+    },
+    price: 15000,
     type: 'cocktail'
   },
   {
@@ -2082,7 +2322,24 @@ export const FOOD_DATA: Food[] = [
       EN: 'Equal parts craft Gin, Campari, and premium Vermouth Rosso with a flamed orange peel.',
       RU: 'Идеальный баланс джина, Campari и премиального красного вермута с цедрой апельсина.'
     },
-    price: 12000,
+    price: 14000,
+    type: 'cocktail'
+  },
+  {
+    id: 'espresso-martini',
+    name: {
+      ES: 'Espresso Martini',
+      PT: 'Espresso Martini',
+      EN: 'Espresso Martini',
+      RU: 'Эспрессо Мартини'
+    },
+    descriptions: {
+      ES: 'Vodka premium, café espresso recién extraído, licor de café y un toque de almíbar de vainilla, batido intensamente hasta lograr una crema sedosa y decorado con granos de café tostado.',
+      PT: 'Vodka premium, café espresso fresco, licor de café e toque de xarope de baunilha, batido vigorosamente com crema aveludada e três grãos de café tostados.',
+      EN: 'Premium vodka, freshly brewed espresso, coffee liqueur, and a hint of vanilla syrup, vigorously shaken to a rich velvety crema and crowned with roasted coffee beans.',
+      RU: 'Премиальная водка, свежесваренный эспрессо, кофейный ликер и капля ванильного сиропа, взбитые до шелковистой плотной пенки и украшенные обжаренными кофейными зернами.'
+    },
+    price: 15000,
     type: 'cocktail'
   },
   {

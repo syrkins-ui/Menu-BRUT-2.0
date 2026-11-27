@@ -22,8 +22,8 @@ export default function HappyHourTab({ currentLanguage, onWineSelect }: HappyHou
     'gin-tonic'
   ];
 
-  const hhWines = wines.filter((w) => hhWineIds.includes(w.id) && !w.hidden);
-  const hhCocktails = foods.filter((f) => hhCocktailIds.includes(f.id) && !f.hidden);
+  const hhWines = wines.filter((w) => hhWineIds.includes(w.id) && !w.hidden && !w.disabled);
+  const hhCocktails = foods.filter((f) => hhCocktailIds.includes(f.id) && !f.hidden && !f.disabled);
 
   return (
     <div className="flex flex-col space-y-6 pb-20 text-neutral-100" id="happy-hour-tab-content">

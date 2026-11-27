@@ -27,6 +27,9 @@ html, body, #root {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .font-noto-emoji {
+    font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  }
 }
 
 /* Stat bar classes from Artistic Flair design theme */

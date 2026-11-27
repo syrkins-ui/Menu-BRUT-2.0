@@ -17,7 +17,7 @@ export default function CocktailsTab({
 }: CocktailsTabProps) {
   const { foods } = useMenu();
 
-  const cocktailItems = foods.filter((f) => !f.hidden && f.type === 'cocktail');
+  const cocktailItems = foods.filter((f) => !f.hidden && !f.disabled && f.type === 'cocktail');
 
   // Classification into 4 distinct categories:
   // 1. Безалкогольные коктейли (Mocktails)
@@ -35,11 +35,12 @@ export default function CocktailsTab({
     (item.isSinAlcohol || ['barberis', 'passion-spark'].includes(item.id));
 
   const sparklingOrder = [
+    'cold-revenge-spritz',
+    'kir-royale',
     'aperol-spritz',
     'pornstar-martini',
     'strawberry-espumante-sour',
     'sour-limon',
-    'kir-royale',
     'sgroppino',
     'french-75',
     'mimosa-rouge',

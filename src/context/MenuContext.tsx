@@ -1,6 +1,32 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import {
+  User,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
+import {
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  query,
+  setDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
 import { Wine, Food } from '../types';
 import { WINES_DATA, FOOD_DATA } from '../data';
+import {
+  auth,
+  db,
+  googleProvider,
+  BOOTSTRAP_ADMIN_EMAIL,
+  OperationType,
+  handleFirestoreError,
+  buildWineFirestorePayload,
+  buildFoodFirestorePayload,
+} from '../firebase';
 
 interface MenuContextType {
   wines: Wine[];
@@ -12,13 +38,20 @@ interface MenuContextType {
   resetToDefault: () => Promise<void>;
   syncStatus: 'synced' | 'saving' | 'error';
   lastSyncedAt: number | null;
+  firebaseUser: User | null;
+  isAuthReady: boolean;
+  isAdmin: boolean;
+  firestoreHasData: boolean;
+  signInAdmin: () => Promise<boolean>;
+  signOutAdmin: () => Promise<void>;
+  syncAllToFirebase: () => Promise<boolean>;
 }
 
 const MenuContext = createContext<MenuContextType | undefined>(undefined);
 
-const STORAGE_KEY_WINES = 'brut_bar_wines_v8';
-const STORAGE_KEY_FOODS = 'brut_bar_foods_v8';
-const STORAGE_KEY_UPDATED = 'brut_bar_menu_updated_v8';
+const STORAGE_KEY_WINES = 'brut_bar_wines_v25';
+const STORAGE_KEY_FOODS = 'brut_bar_foods_v25';
+const STORAGE_KEY_UPDATED = 'brut_bar_menu_updated_v25';
 
 function sanitizeFood(food: Food): Food {
   const sanitizeStr = (str?: string) => {
@@ -41,9 +74,72 @@ function sanitizeFood(food: Food): Food {
 
   return {
     ...food,
-    name: typeof food.name === 'string' ? (sanitizeStr(food.name) || food.name) : (sanitizeObj(food.name as Record<string, string>) as any),
-    descriptions: (sanitizeObj(food.descriptions as Record<string, string>) as any) || food.descriptions,
+    name:
+      typeof food.name === 'string'
+        ? sanitizeStr(food.name) || food.name
+        : (sanitizeObj(food.name as Record<string, string>) as any),
+    descriptions:
+      (sanitizeObj(food.descriptions as Record<string, string>) as any) ||
+      food.descriptions,
   };
+}
+
+function mergeWineWithFirestoreDoc(defaultWine: Wine, docData: Record<string, any>): Wine {
+  const merged: Wine = {
+    ...defaultWine,
+    hidden: Boolean(docData.hidden),
+    disabled: Boolean(docData.hidden),
+    isSoloHoy: Boolean(docData.isSoloHoy),
+    isGold: Boolean(docData.isGold),
+  };
+
+  if (docData.price === null) {
+    delete merged.price;
+  } else if (typeof docData.price === 'number') {
+    merged.price = docData.price;
+  }
+
+  if (docData.glassPrice === null) {
+    delete merged.glassPrice;
+  } else if (typeof docData.glassPrice === 'number' && docData.glassPrice > 0) {
+    merged.glassPrice = docData.glassPrice;
+  } else if (docData.glassPrice === 0) {
+    delete merged.glassPrice;
+  }
+
+  if (typeof docData.imageUrl === 'string' && docData.imageUrl.trim().length > 0) {
+    merged.imageUrl = docData.imageUrl;
+  }
+
+  if (docData.badgeText === null) {
+    delete merged.badgeText;
+  } else if (docData.badgeText && typeof docData.badgeText === 'object') {
+    merged.badgeText = docData.badgeText;
+  }
+
+  return merged;
+}
+
+function mergeFoodWithFirestoreDoc(defaultFood: Food, docData: Record<string, any>): Food {
+  const merged: Food = {
+    ...defaultFood,
+    price: typeof docData.price === 'number' ? docData.price : defaultFood.price,
+    hidden: Boolean(docData.hidden),
+    disabled: Boolean(docData.hidden),
+    isGold: Boolean(docData.isGold),
+  };
+
+  if (typeof docData.imageUrl === 'string' && docData.imageUrl.trim().length > 0) {
+    merged.imageUrl = docData.imageUrl;
+  }
+
+  if (docData.badgeText === null) {
+    delete merged.badgeText;
+  } else if (docData.badgeText && typeof docData.badgeText === 'object') {
+    merged.badgeText = docData.badgeText;
+  }
+
+  return sanitizeFood(merged);
 }
 
 export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -57,9 +153,19 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
 
-  const lastUpdateTimestampRef = useRef<number>(lastSyncedAt || 0);
+  // Firebase Auth & Admin state
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [firestoreWinesCount, setFirestoreWinesCount] = useState<number | null>(null);
+  const [firestoreFoodsCount, setFirestoreFoodsCount] = useState<number | null>(null);
+  const hasAutoSeededRef = useRef(false);
 
-  // Initial state loads instantly from cache or defaults
+  const firestoreHasData =
+    (firestoreWinesCount !== null && firestoreWinesCount > 0) ||
+    (firestoreFoodsCount !== null && firestoreFoodsCount > 0);
+
+  // Initial state loads instantly from cache or synced defaults
   const [wines, setWines] = useState<Wine[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_WINES);
@@ -83,7 +189,8 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return sanitizeFood({
             ...defaultItem,
             ...matched,
-            name: defaultItem.name, // prefer updated name definitions
+            name: defaultItem.name,
+            isBrunch: defaultItem.isBrunch,
             ingredients: matched.ingredients || defaultItem.ingredients,
             pairingDrinkIds: matched.pairingDrinkIds || defaultItem.pairingDrinkIds,
             imageUrl: matched.imageUrl || defaultItem.imageUrl,
@@ -95,6 +202,15 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     return FOOD_DATA.map(sanitizeFood);
   });
+
+  const winesRef = useRef<Wine[]>(wines);
+  const foodsRef = useRef<Food[]>(foods);
+  useEffect(() => {
+    winesRef.current = wines;
+  }, [wines]);
+  useEffect(() => {
+    foodsRef.current = foods;
+  }, [foods]);
 
   // Save to localStorage safely
   const persistLocally = useCallback((newWines: Wine[], newFoods: Food[], updatedAt?: number) => {
@@ -109,271 +225,350 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const isFetchingRef = useRef(false);
-
-  // Fetch menu from server with resilient retry & graceful fallback
-  const fetchServerMenu = useCallback(async (isSilent = false) => {
-    if (isFetchingRef.current) return;
-    isFetchingRef.current = true;
-    try {
-      if (!isSilent) setSyncStatus('saving');
-
-      let res: Response | null = null;
-      let lastErr: any = null;
-
-      // Try up to 3 times with progressive delay if failed (e.g. during server start/restart)
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          res = await fetch('/api/menu', {
-            headers: { Accept: 'application/json' },
-            cache: 'no-cache',
-          });
-          if (res.ok) break;
-        } catch (fetchErr) {
-          lastErr = fetchErr;
-          if (attempt < 2) {
-            await new Promise((r) => setTimeout(r, (attempt + 1) * 800));
-          }
-        }
-      }
-
-      if (!res || !res.ok) {
-        console.warn('Menu server is currently synchronizing or unavailable. Operating with local menu cache:', lastErr || (res ? `HTTP ${res.status}` : 'No response'));
-        setSyncStatus('error');
+  // Track Firebase Auth state & resolve admin permissions
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setFirebaseUser(user);
+      if (!user) {
+        setIsAdmin(false);
+        setIsAuthReady(true);
         return;
       }
 
-      const data = await res.json();
-
-      if (data && Array.isArray(data.wines) && Array.isArray(data.foods)) {
-        const serverUpdatedAt = data.updatedAt || Date.now();
-        // Always apply if serverUpdatedAt is strictly newer OR we haven't synced yet
-        if (serverUpdatedAt >= lastUpdateTimestampRef.current || !lastUpdateTimestampRef.current) {
-          lastUpdateTimestampRef.current = serverUpdatedAt;
-          const sanitizedFoods = data.foods.map(sanitizeFood);
-          setWines(data.wines);
-          setFoods(sanitizedFoods);
-          setLastSyncedAt(serverUpdatedAt);
-          persistLocally(data.wines, sanitizedFoods, serverUpdatedAt);
-        }
-        setSyncStatus('synced');
+      const emailLower = (user.email || '').toLowerCase();
+      if (user.emailVerified && emailLower === BOOTSTRAP_ADMIN_EMAIL) {
+        setIsAdmin(true);
+        setIsAuthReady(true);
+        return;
       }
-    } catch (err) {
-      console.warn('Notice: Handled menu sync condition:', err);
-      setSyncStatus('error');
-    } finally {
-      isFetchingRef.current = false;
-    }
-  }, [persistLocally]);
 
-  // Real-time synchronization: Server-Sent Events (SSE) + fast polling fallback
+      if (user.emailVerified) {
+        try {
+          const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+          setIsAdmin(adminSnap.exists());
+        } catch (err) {
+          console.warn('Admin role lookup notice:', err);
+          setIsAdmin(false);
+        }
+      } else {
+        setIsAdmin(false);
+      }
+
+      setIsAuthReady(true);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Real-time Firestore subscriptions for public menu catalog (wines + foods)
   useEffect(() => {
-    // Initial fetch to get latest menu immediately on load
-    fetchServerMenu(false);
+    const winesQuery = query(collection(db, 'wines'), where('isPublic', '==', true));
+    const foodsQuery = query(collection(db, 'foods'), where('isPublic', '==', true));
 
-    // 1. Establish SSE stream for instant sub-second synchronization across all client devices
-    let eventSource: EventSource | null = null;
-    let sseRetryTimer: any = null;
-
-    const setupSSE = () => {
-      try {
-        eventSource = new EventSource('/api/menu/events');
-
-        eventSource.addEventListener('menu_update', (event) => {
-          try {
-            const payload = JSON.parse(event.data);
-            if (payload && payload.fullStore && Array.isArray(payload.fullStore.wines)) {
-              const { wines: newWines, foods: newFoods, updatedAt } = payload.fullStore;
-              const sanitizedFoods = (newFoods || []).map(sanitizeFood);
-              lastUpdateTimestampRef.current = updatedAt || Date.now();
-              setWines(newWines);
-              setFoods(sanitizedFoods);
-              setLastSyncedAt(updatedAt || Date.now());
-              persistLocally(newWines, sanitizedFoods, updatedAt);
-              setSyncStatus('synced');
-            } else if (payload && payload.type === 'wine' && payload.wine) {
-              setWines((prev) => {
-                const next = prev.map((w) => (w.id === payload.wine.id ? { ...w, ...payload.wine } : w));
-                setFoods((currentFoods) => {
-                  persistLocally(next, currentFoods, payload.updatedAt);
-                  return currentFoods;
-                });
-                return next;
-              });
-              if (payload.updatedAt) {
-                lastUpdateTimestampRef.current = payload.updatedAt;
-                setLastSyncedAt(payload.updatedAt);
-              }
-              setSyncStatus('synced');
-            } else if (payload && payload.type === 'food' && payload.food) {
-              const sanitized = sanitizeFood(payload.food);
-              setFoods((prev) => {
-                const next = prev.map((f) => (f.id === sanitized.id ? { ...f, ...sanitized } : f));
-                setWines((currentWines) => {
-                  persistLocally(currentWines, next, payload.updatedAt);
-                  return currentWines;
-                });
-                return next;
-              });
-              if (payload.updatedAt) {
-                lastUpdateTimestampRef.current = payload.updatedAt;
-                setLastSyncedAt(payload.updatedAt);
-              }
-              setSyncStatus('synced');
-            } else {
-              fetchServerMenu(true);
-            }
-          } catch (e) {
-            console.warn('Error parsing SSE menu_update event:', e);
-            fetchServerMenu(true);
-          }
+    const unsubWines = onSnapshot(
+      winesQuery,
+      (snapshot) => {
+        setFirestoreWinesCount(snapshot.size);
+        if (snapshot.empty) {
+          return;
+        }
+        const docMap = new Map<string, Record<string, any>>();
+        snapshot.forEach((docSnap) => {
+          docMap.set(docSnap.id, docSnap.data());
         });
 
-        eventSource.onerror = () => {
-          if (eventSource) {
-            eventSource.close();
-            eventSource = null;
-          }
-          // Reconnect after 3 seconds
-          if (!sseRetryTimer) {
-            sseRetryTimer = setTimeout(() => {
-              sseRetryTimer = null;
-              setupSSE();
-            }, 3000);
-          }
-        };
-      } catch (e) {
-        console.warn('SSE connection attempt failed:', e);
+        const mergedWines = WINES_DATA.map((defaultWine) => {
+          const remote = docMap.get(defaultWine.id);
+          return remote ? mergeWineWithFirestoreDoc(defaultWine, remote) : defaultWine;
+        });
+
+        const now = Date.now();
+        setWines(mergedWines);
+        setLastSyncedAt(now);
+        setSyncStatus('synced');
+        persistLocally(mergedWines, foodsRef.current, now);
+      },
+      (error) => {
+        setSyncStatus('error');
+        try {
+          handleFirestoreError(error, OperationType.LIST, 'wines');
+        } catch {
+          // Logged with full structured context by handleFirestoreError; keep cached menu usable for guests
+        }
       }
-    };
+    );
 
-    setupSSE();
+    const unsubFoods = onSnapshot(
+      foodsQuery,
+      (snapshot) => {
+        setFirestoreFoodsCount(snapshot.size);
+        if (snapshot.empty) {
+          return;
+        }
+        const docMap = new Map<string, Record<string, any>>();
+        snapshot.forEach((docSnap) => {
+          docMap.set(docSnap.id, docSnap.data());
+        });
 
-    // 2. Periodic poll every 4 seconds as a guaranteed backup (e.g. if SSE drops)
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        fetchServerMenu(true);
+        const mergedFoods = FOOD_DATA.map((defaultFood) => {
+          const remote = docMap.get(defaultFood.id);
+          return remote ? mergeFoodWithFirestoreDoc(defaultFood, remote) : sanitizeFood(defaultFood);
+        });
+
+        const now = Date.now();
+        setFoods(mergedFoods);
+        setLastSyncedAt(now);
+        setSyncStatus('synced');
+        persistLocally(winesRef.current, mergedFoods, now);
+      },
+      (error) => {
+        setSyncStatus('error');
+        try {
+          handleFirestoreError(error, OperationType.LIST, 'foods');
+        } catch {
+          // Logged with full structured context by handleFirestoreError; keep cached menu usable for guests
+        }
       }
-    }, 4000);
-
-    const handleFocus = () => {
-      fetchServerMenu(true);
-    };
-
-    window.addEventListener('focus', handleFocus);
-    document.addEventListener('visibilitychange', handleFocus);
+    );
 
     return () => {
-      if (eventSource) {
-        eventSource.close();
-      }
-      if (sseRetryTimer) {
-        clearTimeout(sseRetryTimer);
-      }
-      clearInterval(interval);
-      window.removeEventListener('focus', handleFocus);
-      document.removeEventListener('visibilitychange', handleFocus);
+      unsubWines();
+      unsubFoods();
     };
-  }, [fetchServerMenu, persistLocally]);
+  }, [persistLocally]);
 
-  // Update wine both optimistically and on the central server
+  // Push complete current menu snapshot to Firestore (used for initial seed & manual cloud sync)
+  const syncAllToFirebase = useCallback(async (): Promise<boolean> => {
+    const user = auth.currentUser;
+    if (!user || !isAdmin) {
+      return false;
+    }
+
+    setSyncStatus('saving');
+    try {
+      const batch = writeBatch(db);
+      for (const wine of winesRef.current) {
+        const payload = buildWineFirestorePayload(wine, user.uid);
+        batch.set(doc(db, 'wines', wine.id), payload);
+      }
+      for (const food of foodsRef.current) {
+        const payload = buildFoodFirestorePayload(food, user.uid);
+        batch.set(doc(db, 'foods', food.id), payload);
+      }
+      await batch.commit();
+      const now = Date.now();
+      setLastSyncedAt(now);
+      setSyncStatus('synced');
+      persistLocally(winesRef.current, foodsRef.current, now);
+      return true;
+    } catch (error) {
+      setSyncStatus('error');
+      try {
+        handleFirestoreError(error, OperationType.WRITE, 'wines+foods');
+      } catch {
+        return false;
+      }
+    }
+  }, [isAdmin, persistLocally]);
+
+  // Automatically seed Firestore on first verified admin sign-in when cloud DB is empty
+  useEffect(() => {
+    if (
+      isAuthReady &&
+      isAdmin &&
+      !hasAutoSeededRef.current &&
+      firestoreWinesCount === 0 &&
+      firestoreFoodsCount === 0
+    ) {
+      hasAutoSeededRef.current = true;
+      syncAllToFirebase();
+    }
+  }, [isAuthReady, isAdmin, firestoreWinesCount, firestoreFoodsCount, syncAllToFirebase]);
+
+  const signInAdmin = useCallback(async (): Promise<boolean> => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      if (!user) return false;
+      const emailLower = (user.email || '').toLowerCase();
+      if (user.emailVerified && emailLower === BOOTSTRAP_ADMIN_EMAIL) {
+        setIsAdmin(true);
+        return true;
+      }
+      if (user.emailVerified) {
+        try {
+          const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+          const allowed = adminSnap.exists();
+          setIsAdmin(allowed);
+          return allowed;
+        } catch {
+          setIsAdmin(false);
+          return false;
+        }
+      }
+      setIsAdmin(false);
+      return false;
+    } catch (err) {
+      console.warn('Google sign-in cancelled or failed:', err);
+      return false;
+    }
+  }, []);
+
+  const signOutAdmin = useCallback(async (): Promise<void> => {
+    try {
+      await signOut(auth);
+      setIsAdmin(false);
+    } catch (err) {
+      console.warn('Sign out error:', err);
+    }
+  }, []);
+
+  // Update wine optimistically, persist permanently to Firestore, and mirror to Express server
   const updateWine = async (idOrWine: string | Wine, updates?: Partial<Wine>) => {
     const wineId = typeof idOrWine === 'string' ? idOrWine : idOrWine.id;
     const finalUpdates = typeof idOrWine === 'string' ? updates || {} : idOrWine;
 
     const sanitizedUpdates = { ...finalUpdates };
-    if ('glassPrice' in finalUpdates && (finalUpdates.glassPrice === undefined || finalUpdates.glassPrice === null)) {
+    if (
+      'glassPrice' in finalUpdates &&
+      (finalUpdates.glassPrice === undefined || finalUpdates.glassPrice === null)
+    ) {
       sanitizedUpdates.glassPrice = null as any;
     }
 
-    let updatedWinesList: Wine[] = [];
-    setWines((prev) => {
-      updatedWinesList = prev.map((w) => {
-        if (w.id === wineId) {
-          const nextWine = { ...w, ...finalUpdates };
-          if ('glassPrice' in finalUpdates && (!finalUpdates.glassPrice || finalUpdates.glassPrice === null)) {
-            delete nextWine.glassPrice;
-          }
-          return nextWine;
+    let nextWineSnapshot: Wine | null = null;
+    const updatedWinesList = winesRef.current.map((w) => {
+      if (w.id === wineId) {
+        const nextWine: Wine = { ...w, ...finalUpdates };
+        if (
+          'glassPrice' in finalUpdates &&
+          (!finalUpdates.glassPrice || finalUpdates.glassPrice === null)
+        ) {
+          delete nextWine.glassPrice;
         }
-        return w;
-      });
-      persistLocally(updatedWinesList, foods);
-      return updatedWinesList;
+        if ('hidden' in finalUpdates) {
+          nextWine.disabled = Boolean(finalUpdates.hidden);
+        }
+        if ('isSoloHoy' in finalUpdates && !finalUpdates.isSoloHoy && !nextWine.isGold) {
+          delete nextWine.badgeText;
+        }
+        nextWineSnapshot = nextWine;
+        return nextWine;
+      }
+      return w;
     });
 
+    setWines(updatedWinesList);
+    persistLocally(updatedWinesList, foodsRef.current);
+
     setSyncStatus('saving');
+
+    // 1. Primary permanent storage: Firebase Firestore (requires verified admin sign-in)
+    if (isAdmin && auth.currentUser && nextWineSnapshot) {
+      const winePath = `wines/${wineId}`;
+      try {
+        const payload = buildWineFirestorePayload(nextWineSnapshot, auth.currentUser.uid);
+        await setDoc(doc(db, 'wines', wineId), payload);
+        const now = Date.now();
+        setLastSyncedAt(now);
+        setSyncStatus('synced');
+      } catch (error) {
+        setSyncStatus('error');
+        try {
+          handleFirestoreError(error, OperationType.WRITE, winePath);
+        } catch {
+          // Structured error logged
+        }
+      }
+    }
+
+    // 2. Mirror to local Express server store (keeps server-side sommelier & SSE in sync)
     try {
       const res = await fetch('/api/menu/wine', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: wineId, updates: sanitizedUpdates }),
       });
-
-      if (!res.ok) {
-        throw new Error(`Server returned ${res.status}`);
+      if (res.ok && (!isAdmin || !auth.currentUser)) {
+        const resData = await res.json();
+        if (resData.updatedAt) {
+          setLastSyncedAt(resData.updatedAt);
+        }
+        setSyncStatus('synced');
       }
-
-      const resData = await res.json();
-      if (resData.updatedAt) {
-        lastUpdateTimestampRef.current = resData.updatedAt;
-        setLastSyncedAt(resData.updatedAt);
-        try {
-          localStorage.setItem(STORAGE_KEY_UPDATED, resData.updatedAt.toString());
-        } catch {}
-      }
-      setSyncStatus('synced');
     } catch (err) {
-      console.warn('Notice: Error saving wine update to server:', err);
-      setSyncStatus('error');
+      if (!isAdmin || !auth.currentUser) {
+        console.warn('Notice: Error saving wine update to server:', err);
+        setSyncStatus('error');
+      }
     }
   };
 
-  // Update food both optimistically and on the central server
+  // Update food optimistically, persist permanently to Firestore, and mirror to Express server
   const updateFood = async (idOrFood: string | Food, updates?: Partial<Food>) => {
     const foodId = typeof idOrFood === 'string' ? idOrFood : idOrFood.id;
     const finalUpdates = typeof idOrFood === 'string' ? updates || {} : idOrFood;
 
-    let updatedFoodsList: Food[] = [];
-    setFoods((prev) => {
-      updatedFoodsList = prev.map((f) => {
-        if (f.id === foodId) {
-          return { ...f, ...finalUpdates };
+    let nextFoodSnapshot: Food | null = null;
+    const updatedFoodsList = foodsRef.current.map((f) => {
+      if (f.id === foodId) {
+        const nextFood: Food = { ...f, ...finalUpdates };
+        if ('hidden' in finalUpdates) {
+          nextFood.disabled = Boolean(finalUpdates.hidden);
         }
-        return f;
-      });
-      persistLocally(wines, updatedFoodsList);
-      return updatedFoodsList;
+        nextFoodSnapshot = nextFood;
+        return nextFood;
+      }
+      return f;
     });
 
+    setFoods(updatedFoodsList);
+    persistLocally(winesRef.current, updatedFoodsList);
+
     setSyncStatus('saving');
+
+    // 1. Primary permanent storage: Firebase Firestore
+    if (isAdmin && auth.currentUser && nextFoodSnapshot) {
+      const foodPath = `foods/${foodId}`;
+      try {
+        const payload = buildFoodFirestorePayload(nextFoodSnapshot, auth.currentUser.uid);
+        await setDoc(doc(db, 'foods', foodId), payload);
+        const now = Date.now();
+        setLastSyncedAt(now);
+        setSyncStatus('synced');
+      } catch (error) {
+        setSyncStatus('error');
+        try {
+          handleFirestoreError(error, OperationType.WRITE, foodPath);
+        } catch {
+          // Structured error logged
+        }
+      }
+    }
+
+    // 2. Mirror to local Express server store
     try {
       const res = await fetch('/api/menu/food', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: foodId, updates: finalUpdates }),
       });
-
-      if (!res.ok) {
-        throw new Error(`Server returned ${res.status}`);
+      if (res.ok && (!isAdmin || !auth.currentUser)) {
+        const resData = await res.json();
+        if (resData.updatedAt) {
+          setLastSyncedAt(resData.updatedAt);
+        }
+        setSyncStatus('synced');
       }
-
-      const resData = await res.json();
-      if (resData.updatedAt) {
-        lastUpdateTimestampRef.current = resData.updatedAt;
-        setLastSyncedAt(resData.updatedAt);
-        try {
-          localStorage.setItem(STORAGE_KEY_UPDATED, resData.updatedAt.toString());
-        } catch {}
-      }
-      setSyncStatus('synced');
     } catch (err) {
-      console.warn('Notice: Error saving food update to server:', err);
-      setSyncStatus('error');
+      if (!isAdmin || !auth.currentUser) {
+        console.warn('Notice: Error saving food update to server:', err);
+        setSyncStatus('error');
+      }
     }
   };
 
-  // Upload food image to server disk and return server static URL
+  // Upload food image to server disk and persist URL to Firestore
   const uploadFoodImage = async (foodId: string, imageData: string): Promise<string | null> => {
     setSyncStatus('saving');
     try {
@@ -389,18 +584,7 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const data = await res.json();
       if (data && data.imageUrl) {
-        // Update food with permanent server URL
-        setFoods((prev) => {
-          const next = prev.map((f) => (f.id === foodId ? { ...f, imageUrl: data.imageUrl } : f));
-          persistLocally(wines, next);
-          return next;
-        });
-
-        if (data.updatedAt) {
-          lastUpdateTimestampRef.current = data.updatedAt;
-          setLastSyncedAt(data.updatedAt);
-        }
-        setSyncStatus('synced');
+        await updateFood(foodId, { imageUrl: data.imageUrl });
         return data.imageUrl;
       }
       return null;
@@ -411,7 +595,7 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Upload wine bottle image to server disk and return server static URL
+  // Upload wine bottle image to server disk and persist URL to Firestore
   const uploadWineImage = async (wineId: string, imageData: string): Promise<string | null> => {
     setSyncStatus('saving');
     try {
@@ -427,18 +611,7 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const data = await res.json();
       if (data && data.imageUrl) {
-        // Update wine with permanent server URL
-        setWines((prev) => {
-          const next = prev.map((w) => (w.id === wineId ? { ...w, imageUrl: data.imageUrl } : w));
-          persistLocally(next, foods);
-          return next;
-        });
-
-        if (data.updatedAt) {
-          lastUpdateTimestampRef.current = data.updatedAt;
-          setLastSyncedAt(data.updatedAt);
-        }
-        setSyncStatus('synced');
+        await updateWine(wineId, { imageUrl: data.imageUrl });
         return data.imageUrl;
       }
       return null;
@@ -449,25 +622,34 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Reset to default on both client and server
+  // Reset to defaults on client, Firestore, and Express server
   const resetToDefault = async () => {
+    const defaultFoods = FOOD_DATA.map(sanitizeFood);
     setWines(WINES_DATA);
-    setFoods(FOOD_DATA);
-    persistLocally(WINES_DATA, FOOD_DATA, Date.now());
+    setFoods(defaultFoods);
+    winesRef.current = WINES_DATA;
+    foodsRef.current = defaultFoods;
+    persistLocally(WINES_DATA, defaultFoods, Date.now());
     setSyncStatus('saving');
+
+    if (isAdmin && auth.currentUser) {
+      await syncAllToFirebase();
+    }
 
     try {
       const res = await fetch('/api/menu/reset', { method: 'POST' });
-      if (!res.ok) throw new Error(`Reset failed with ${res.status}`);
-      const data = await res.json();
-      if (data.updatedAt) {
-        lastUpdateTimestampRef.current = data.updatedAt;
-        setLastSyncedAt(data.updatedAt);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.updatedAt) {
+          setLastSyncedAt(data.updatedAt);
+        }
+        setSyncStatus('synced');
       }
-      setSyncStatus('synced');
     } catch (err) {
-      console.warn('Notice: Error resetting menu on server:', err);
-      setSyncStatus('error');
+      if (!isAdmin) {
+        console.warn('Notice: Error resetting menu on server:', err);
+        setSyncStatus('error');
+      }
     }
   };
 
@@ -483,6 +665,13 @@ export const MenuProvider: React.FC<{ children: React.ReactNode }> = ({ children
         resetToDefault,
         syncStatus,
         lastSyncedAt,
+        firebaseUser,
+        isAuthReady,
+        isAdmin,
+        firestoreHasData,
+        signInAdmin,
+        signOutAdmin,
+        syncAllToFirebase,
       }}
     >
       {children}

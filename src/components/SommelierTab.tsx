@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Language, Message } from '../types';
 import { TRANSLATIONS } from '../data';
+import { useMenu } from '../context/MenuContext';
 import { Sparkles, Send, RefreshCw } from 'lucide-react';
 
 interface SommelierTabProps {
@@ -11,6 +12,7 @@ interface SommelierTabProps {
 
 export default function SommelierTab({ currentLanguage, chatHistory, onUpdateHistory }: SommelierTabProps) {
   const strings = TRANSLATIONS[currentLanguage].sommelier;
+  const { wines, foods } = useMenu();
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -72,13 +74,32 @@ export default function SommelierTab({ currentLanguage, chatHistory, onUpdateHis
         parts: m.text
       }));
 
+      const disabledWineIds = wines.filter((w) => Boolean(w.hidden || w.disabled)).map((w) => w.id);
+      const disabledFoodIds = foods.filter((f) => Boolean(f.hidden || (f as any).disabled)).map((f) => f.id);
+      const wineOverrides = wines.map((w) => ({
+        id: w.id,
+        price: w.price ?? null,
+        glassPrice: w.glassPrice ?? null,
+        hidden: Boolean(w.hidden || w.disabled),
+        isSoloHoy: Boolean(w.isSoloHoy),
+      }));
+      const foodOverrides = foods.map((f) => ({
+        id: f.id,
+        price: f.price,
+        hidden: Boolean(f.hidden || (f as any).disabled),
+      }));
+
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: trimmed,
           history: formattedHistory,
-          language: currentLanguage
+          language: currentLanguage,
+          disabledWineIds,
+          disabledFoodIds,
+          wineOverrides,
+          foodOverrides
         })
       });
 
@@ -94,12 +115,14 @@ export default function SommelierTab({ currentLanguage, chatHistory, onUpdateHis
 
       onUpdateHistory((prev) => [...prev, botMessage]);
     } catch (err) {
+      const firstAvailableWine = wines.find((w) => !w.hidden && !w.disabled);
+      const wineSuggestion = firstAvailableWine ? ` ${firstAvailableWine.name.replace(/\n/g, ' ')}!` : '!';
       const errorMessage: Message = {
         id: 'msg-err-' + Date.now(),
         sender: 'bot',
         text: currentLanguage === 'RU'
-          ? 'Прошу прощения, связь с погребом временно прервана. Рекомендую наш Cruzat Premier Extra Brut или бокал Margarita Para Los Chanchos!'
-          : 'Disculpas, hubo un problema de conexión con la cava. ¡Te recomiendo probar una copa de Cruzat Premier Extra Brut o Margarita Para Los Chanchos!',
+          ? `Прошу прощения, связь с погребом временно прервана. Вы можете выбрать напиток прямо в нашем винном меню, например,${wineSuggestion}`
+          : `Disculpas, hubo un problema de conexión con la cava. ¡Podés consultar las opciones disponibles en nuestra carta, por ejemplo,${wineSuggestion}`,
         timestamp: new Date()
       };
       onUpdateHistory((prev) => [...prev, errorMessage]);
@@ -116,7 +139,7 @@ export default function SommelierTab({ currentLanguage, chatHistory, onUpdateHis
   return (
     <div className="flex flex-col h-full overflow-hidden bg-brand-beige relative" id="sommelier-tab-view">
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide pb-28" id="chat-messages-container">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide pb-20" id="chat-messages-container">
         {/* Optional small clear history button */}
         {chatHistory.length > 0 && (
           <div className="flex justify-end pb-1">
@@ -212,7 +235,7 @@ export default function SommelierTab({ currentLanguage, chatHistory, onUpdateHis
       </div>
 
       {/* Floating Rounded Input Pill without white edge-to-edge background */}
-      <div className="fixed bottom-16 left-1/2 -translate-x-1/2 sm:absolute sm:bottom-18 sm:left-1/2 sm:-translate-x-1/2 w-[calc(100%-1.5rem)] max-w-sm z-30 pointer-events-none px-1">
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 sm:absolute sm:bottom-5 sm:left-1/2 sm:-translate-x-1/2 w-[calc(100%-1.5rem)] max-w-sm z-30 pointer-events-none px-1">
         <form
           onSubmit={handleFormSubmit}
           className="pointer-events-auto flex items-center space-x-2 bg-white/95 backdrop-blur-md border border-brand-charcoal/20 shadow-lg rounded-full pl-4 pr-1.5 py-1.5 transition-all duration-200 focus-within:border-brand-red focus-within:ring-1 focus-within:ring-brand-red/30"

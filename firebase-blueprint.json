@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "WineOverride": {
+      "title": "WineOverride",
+      "description": "Persistent live menu configuration for a wine item (prices, glass availability, visibility, highlights, and image path).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Canonical wine identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "price": {
+          "type": "number",
+          "description": "Bottle price in ARS (null or omitted for by-the-glass-only wines)."
+        },
+        "glassPrice": {
+          "type": "number",
+          "description": "Glass price in ARS (null or omitted for bottle-only wines)."
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Whether the wine is hidden/out of stock in the public menu."
+        },
+        "isSoloHoy": {
+          "type": "boolean",
+          "description": "Whether the wine is highlighted as a special featured pour."
+        },
+        "isGold": {
+          "type": "boolean",
+          "description": "Whether the wine card displays the golden highlight frame."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Relative or HTTPS URL path to the wine bottle image.",
+          "maxLength": 1024
+        },
+        "badgeText": {
+          "type": "object",
+          "description": "Optional localized promotional badge labels (ES, PT, EN, RU)."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Explicit visibility flag for public catalog list queries."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified administrator who last modified this item.",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["id", "hidden", "isSoloHoy", "isGold", "isPublic", "updatedAt", "updatedBy"]
+    },
+    "FoodOverride": {
+      "title": "FoodOverride",
+      "description": "Persistent live menu configuration for a food or cocktail item (price, visibility, highlights, and image path).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Canonical food or cocktail identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "price": {
+          "type": "number",
+          "description": "Dish or cocktail price in ARS."
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Whether the item is hidden/out of stock in the public menu."
+        },
+        "isGold": {
+          "type": "boolean",
+          "description": "Whether the card displays the golden highlight frame."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Relative or HTTPS URL path to the dish photo.",
+          "maxLength": 1024
+        },
+        "badgeText": {
+          "type": "object",
+          "description": "Optional localized promotional badge labels (ES, PT, EN, RU)."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Explicit visibility flag for public catalog list queries."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified administrator who last modified this item.",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["id", "price", "hidden", "isGold", "isPublic", "updatedAt", "updatedBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized bar administrator record for managing menu prices and availability.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role identifier for menu administration."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID of the bootstrap administrator who granted access.",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["uid", "role", "createdAt", "grantedBy"]
+    }
+  },
+  "firestore": {
+    "/wines/{wineId}": {
+      "schema": {
+        "$ref": "#/entities/WineOverride"
+      },
+      "description": "Live wine menu prices, glass prices, availability, and promotional highlights."
+    },
+    "/foods/{foodId}": {
+      "schema": {
+        "$ref": "#/entities/FoodOverride"
+      },
+      "description": "Live kitchen and cocktail menu prices, availability, and promotional highlights."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized administrators allowed to update the live menu."
+    }
+  }
+}

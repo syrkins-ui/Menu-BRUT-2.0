@@ -42,9 +42,12 @@ function mergeWithDefaults(saved: { wines?: any[]; foods?: any[]; updatedAt?: nu
       category: matched.category || defaultWine.category,
       price: matched.price !== undefined ? Number(matched.price) : defaultWine.price,
       glassPrice: resolvedGlassPrice,
-      hidden: matched.hidden !== undefined ? Boolean(matched.hidden) : Boolean(defaultWine.hidden),
+      hidden: matched.hidden !== undefined ? Boolean(matched.hidden) : (matched.disabled !== undefined ? Boolean(matched.disabled) : Boolean(defaultWine.hidden)),
+      disabled: matched.disabled !== undefined ? Boolean(matched.disabled) : (matched.hidden !== undefined ? Boolean(matched.hidden) : Boolean((defaultWine as any).disabled || defaultWine.hidden)),
       isSoloHoy: matched.isSoloHoy !== undefined ? Boolean(matched.isSoloHoy) : Boolean(defaultWine.isSoloHoy),
       isGold: matched.isGold !== undefined ? Boolean(matched.isGold) : Boolean(defaultWine.isGold),
+      badgeText: matched.badgeText !== undefined ? matched.badgeText : defaultWine.badgeText,
+      imageUrl: matched.imageUrl || defaultWine.imageUrl,
     };
 
     if (resolvedGlassPrice === undefined) {
@@ -54,9 +57,11 @@ function mergeWithDefaults(saved: { wines?: any[]; foods?: any[]; updatedAt?: nu
     return wineObj;
   });
 
+  const retiredWineIds = ['vinalba-malbec', 'antro-burbujas'];
+
   // Also include any custom wines that might have been added
   for (const sw of savedWines) {
-    if (!mergedWines.some((w) => w.id === sw.id)) {
+    if (!retiredWineIds.includes(sw.id) && !mergedWines.some((w) => w.id === sw.id)) {
       mergedWines.push(sw);
     }
   }
@@ -69,8 +74,10 @@ function mergeWithDefaults(saved: { wines?: any[]; foods?: any[]; updatedAt?: nu
       ...defaultFood,
       ...matched,
       price: matched.price !== undefined ? matched.price : defaultFood.price,
-      hidden: matched.hidden !== undefined ? Boolean(matched.hidden) : Boolean(defaultFood.hidden),
+      hidden: matched.hidden !== undefined ? Boolean(matched.hidden) : (matched.disabled !== undefined ? Boolean(matched.disabled) : Boolean(defaultFood.hidden)),
+      disabled: matched.disabled !== undefined ? Boolean(matched.disabled) : (matched.hidden !== undefined ? Boolean(matched.hidden) : Boolean((defaultFood as any).disabled || defaultFood.hidden)),
       isGold: matched.isGold !== undefined ? Boolean(matched.isGold) : Boolean(defaultFood.isGold),
+      isBrunch: matched.isBrunch !== undefined ? Boolean(matched.isBrunch) : Boolean(defaultFood.isBrunch),
       badgeText: matched.badgeText !== undefined ? matched.badgeText : defaultFood.badgeText,
       imageUrl: matched.imageUrl || defaultFood.imageUrl,
       ingredients: matched.ingredients || defaultFood.ingredients,
@@ -149,6 +156,13 @@ export function updateWineInStore(id: string, updates: Partial<Wine>): Wine | nu
     ...updates,
   };
 
+  if (updates.hidden !== undefined && updates.disabled === undefined) {
+    updatedWine.disabled = updates.hidden;
+  }
+  if (updates.disabled !== undefined && updates.hidden === undefined) {
+    updatedWine.hidden = updates.disabled;
+  }
+
   if ('glassPrice' in updates && (!updates.glassPrice || updates.glassPrice === null)) {
     delete updatedWine.glassPrice;
   }
@@ -169,6 +183,13 @@ export function updateFoodInStore(id: string, updates: Partial<Food>): Food | nu
     ...current.foods[index],
     ...updates,
   };
+
+  if (updates.hidden !== undefined && updates.disabled === undefined) {
+    updatedFood.disabled = updates.hidden;
+  }
+  if (updates.disabled !== undefined && updates.hidden === undefined) {
+    updatedFood.hidden = updates.disabled;
+  }
 
   current.foods[index] = updatedFood;
   saveMenuStore(current);

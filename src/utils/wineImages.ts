@@ -12,6 +12,9 @@ export const BOTTLE_IMAGES_MAP: Record<string, string> = {
   'Moscato Giallo Nature Prima Prova': '/images/wines/Moscato Prima Prova.png',
   'Prima Prova': '/images/wines/Moscato Prima Prova.png',
   'Moscato Prima Prova': '/images/wines/Moscato Prima Prova.png',
+  'Prima Prova Moscato Giallo Nature': '/images/wines/Moscato Prima Prova.png',
+  'Prima Prova\nMoscato Giallo Nature': '/images/wines/Moscato Prima Prova.png',
+  'Prima Prova Nature': '/images/wines/Moscato Prima Prova.png',
   'Veuve Clicquot Yellow Label Brut': '/images/wines/Veuve Clicquot Yellow Label Brut.png',
   'Terpenica': '/images/wines/Terpenica Sativa.png',
   'Terpénica Sparkling': '/images/wines/Terpenica Sativa.png',
@@ -30,6 +33,11 @@ export const BOTTLE_IMAGES_MAP: Record<string, string> = {
   'Salentein\nExtra Brut': '/images/wines/Salentein Extra Brut.png',
   'Salentein Cuvée Excepcionnelle Extra Brut': '/images/wines/Salentein Extra Brut.png',
   'Salentein Cuvée Excepcionnelle\nExtra Brut': '/images/wines/Salentein Extra Brut.png',
+  'Salentein Cuvée Excepcionnelle Extra Brut · Magnum 1.5L': '/images/wines/Salentein Extra Brut.png',
+  'Salentein Cuvée Excepcionnelle\nExtra Brut · Magnum 1.5L': '/images/wines/Salentein Extra Brut.png',
+  'Salentein Cuvée Excepcionnelle Extra Brut Magnum': '/images/wines/Salentein Extra Brut.png',
+  'Salentein Cuvée Excepcionnelle\nExtra Brut Magnum': '/images/wines/Salentein Extra Brut.png',
+  'Salentein Extra Brut Magnum': '/images/wines/Salentein Extra Brut.png',
   'Salentein Brut Nature': '/images/wines/Salentein Brut Nature.png',
   'Salentein\nBrut Nature': '/images/wines/Salentein Brut Nature.png',
   'Salentein Cuvée Excepcionnelle Brut Nature': '/images/wines/Salentein Brut Nature.png',
@@ -65,7 +73,10 @@ export const BOTTLE_IMAGES_MAP: Record<string, string> = {
   'Piedras 202 Demi Sec': '/images/wines/Piedras Demi Sec.png',
   'Piedras 202\nDemi Sec': '/images/wines/Piedras Demi Sec.png',
   'Terpénica Indica': '/images/wines/Terpenica Indica.png',
-  'Terpenica Indica': '/images/wines/Terpenica Indica.png'
+  'Terpenica Indica': '/images/wines/Terpenica Indica.png',
+  'Alyda Van Salentein': '/images/wines/Alyda Brut Nature.png',
+  'Alyda Van Salentein Brut Nature': '/images/wines/Alyda Brut Nature.png',
+  'Alyda Van Salentein Cuvée Prestige Brut Nature': '/images/wines/Alyda Brut Nature.png'
 };
 
 export function formatImageUrl(url?: string): string {

@@ -85,6 +85,36 @@ const PAIRING_HINTS: Record<string, Record<Language, string>> = {
     PT: 'A nobre salinidade do caviar e a textura sedosa dos crêpes encontram o contraponto perfeito na acidez vibrante e método tradicional de nossas bolhas.',
     EN: 'The noble salinity of red caviar and silky crêpes find perfect harmony in the vibrant acidity and traditional method of our dry bubbles.',
     RU: 'Благородная солоноватость икры и нежная текстура крепов со сливочным сыром раскрываются во всем великолепии с сухим игристым традиционного метода.'
+  },
+  'waffles-salmon-huevo-poche': {
+    ES: 'La acidez mineral y la burbuja fina cortan la untuosidad de la salsa holandesa y el queso crema, realzando el salmón curado.',
+    PT: 'A acidez mineral e as borbulhas finas equilibram o molho hollandaise e o cream cheese, realçando o salmão curado.',
+    EN: 'Crisp mineral acidity and fine bubbles cut through rich hollandaise sauce and cream cheese while lifting the cured salmon.',
+    RU: 'Минеральная кислотность и тонкий перляж сбалансируют насыщенность голландского соуса и сливочного сыра, подчеркнув вкус лосося.'
+  },
+  'avocado-toast-huevos-revueltos': {
+    ES: 'La frescura vibrante de un Pét-Nat ligero acompaña con naturalidad la cremosidad de la palta y los huevos revueltos.',
+    PT: 'O frescor vibrante de um Pét-Nat leve harmoniza naturalmente com a cremosidade do abacate e dos ovos mexidos.',
+    EN: 'The lively freshness of a light Pét-Nat pairs effortlessly with creamy avocado mash and silky scrambled eggs.',
+    RU: 'Живая свежесть лёгкого петната естественно дополняет нежную кремовую текстуру авокадо и скрэмбла.'
+  },
+  'panqueques-dulce-de-leche-frutos': {
+    ES: 'El sutil dulzor frutal de un espumoso Demi-Sec o Ice abraza las notas caramelizadas del dulce de leche, la miel y la fruta fresca.',
+    PT: 'A doçura frutada sutil de um espumante Demi-Sec ou Ice envolve as notas de doce de leite, mel e frutas frescas.',
+    EN: 'The delicate fruity sweetness of a Demi-Sec or Ice sparkling wine embraces the caramel richness of dulce de leche, honey, and fresh fruit.',
+    RU: 'Деликатная фруктовая сладость игристого Demi-Sec или Ice идеально оттеняет дульсе де лече, мёд и свежие сезонные фрукты.'
+  },
+  'ostras-set-3': {
+    ES: 'La mineralidad salina oceánica de Prima Prova Nature de Mar del Plata potencia la frescura marina y el toque cítrico de las ostras vivas.',
+    PT: 'A mineralidade salina oceânica do Prima Prova Nature de Mar del Plata realça o frescor marinho e o toque cítrico das ostras vivas.',
+    EN: 'The coastal Atlantic salinity of Prima Prova Moscato Giallo Nature elevates the crisp briny purity and fresh lemon of live oysters.',
+    RU: 'Океаническая минеральность и сухость Prima Prova Nature из Мар-дель-Плата идеально раскрывают морскую свежесть живых устриц с лимоном.'
+  },
+  'ostras-1': {
+    ES: 'Una copa bien fría de Cordero con Piel de Lobo Extra Brut aporta frescura cítrica y burbujas ágiles para acompañar una ostra viva con limón.',
+    PT: 'Uma taça bem gelada de Cordero con Piel de Lobo Extra Brut traz frescor cítrico e borbulhas vivas para acompanhar uma ostra fresca.',
+    EN: 'A chilled glass of Cordero con Piel de Lobo Extra Brut brings crisp citrus and lively bubbles to match a single fresh oyster.',
+    RU: 'Охлаждённый бокал Cordero con Piel de Lobo Extra Brut с цитрусовой свежестью и живыми пузырьками идеально дополняет свежую устрицу.'
   }
 };
 
@@ -152,6 +182,26 @@ export function getWinesForFood(foodId: string, customWines?: Wine[]): Wine[] {
   }
   if (foodId === 'croissant-crema-pistacho' || foodId === 'croissant-pistacho' || foodId === 'medialuna-crema-pistacho') {
     const w = getVisibleWine('cruzat-ice', 'cordero-piel-lobo-demi-sec');
+    return w ? [w] : [];
+  }
+  if (foodId === 'waffles-salmon-huevo-poche') {
+    const w = getVisibleWine('cruzat-premier-nature', 'chandon-extra-brut', 'cordero-piel-lobo');
+    return w ? [w] : [];
+  }
+  if (foodId === 'avocado-toast-huevos-revueltos') {
+    const w = getVisibleWine('alpamanta-breva-criolla-grande', 'cordero-piel-lobo');
+    return w ? [w] : [];
+  }
+  if (foodId === 'panqueques-dulce-de-leche-frutos') {
+    const w = getVisibleWine('cordero-piel-lobo-demi-sec', 'cruzat-ice');
+    return w ? [w] : [];
+  }
+  if (foodId === 'ostras-set-3') {
+    const w = getVisibleWine('prima-prova-nature', 'salentein-blanc-de-blancs', 'veuve-clicquot-yellow-label');
+    return w ? [w] : [];
+  }
+  if (foodId === 'ostras-1') {
+    const w = getVisibleWine('cordero-piel-lobo', 'prima-prova-nature', 'salentein-blanc-de-blancs');
     return w ? [w] : [];
   }
 
@@ -242,6 +292,11 @@ export function getDrinksForFood(
     'crepes-caviar-queso-crema': { wineId: 'cruzat-premier-nature', cocktailId: 'pornstar-martini' },
     'croissant-crema-limon': { wineId: 'cruzat-premier-nature', cocktailId: 'sgroppino' },
     'croissant-crema-pistacho': { wineId: 'cruzat-ice', cocktailId: 'pornstar-martini' },
+    'waffles-salmon-huevo-poche': { wineId: 'cruzat-premier-nature', cocktailId: 'french-75' },
+    'avocado-toast-huevos-revueltos': { wineId: 'alpamanta-breva-criolla-grande', cocktailId: 'mimosa-rouge' },
+    'panqueques-dulce-de-leche-frutos': { wineId: 'cordero-piel-lobo-demi-sec', cocktailId: 'pornstar-martini' },
+    'ostras-set-3': { wineId: 'prima-prova-nature', cocktailId: 'french-75' },
+    'ostras-1': { wineId: 'cordero-piel-lobo', cocktailId: 'french-75' },
   };
 
   const pairingCfg = DEFAULT_PAIRINGS[item.id] || { wineId: 'cruzat-premier-nature', cocktailId: 'french-75' };

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Language, Food } from '../types';
 import { useMenu } from '../context/MenuContext';
 import FoodCardItem from './FoodCardItem';
 import { Lock } from 'lucide-react';
+import { isBrunchTimeNow } from '../utils/brunch';
 
 interface FoodTabProps {
   currentLanguage: Language;
@@ -16,28 +17,51 @@ export default function FoodTab({
   onWineSelect,
 }: FoodTabProps) {
   const { foods } = useMenu();
-  const [expandedFoodId, setExpandedFoodId] = useState<string | null>(null);
+  const [expandedFoodId, setExpandedFoodId] = useState<string | null>('ostras-set-3');
+  const [brunchActive, setBrunchActive] = useState<boolean>(() => isBrunchTimeNow());
 
-  const foodItems = foods.filter((f) => !f.hidden && f.type === 'food');
+  useEffect(() => {
+    const checkBrunch = () => setBrunchActive(isBrunchTimeNow());
+    checkBrunch();
+    const timer = setInterval(checkBrunch, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
-  // Categorize food items into 3 clear sections:
+  const foodItems = foods.filter((f) => !f.hidden && !f.disabled && f.type === 'food');
+
+  const isBrunchItem = (f: Food) =>
+    Boolean(f.isBrunch) ||
+    [
+      'waffles-salmon-huevo-poche',
+      'avocado-toast-huevos-revueltos',
+      'panqueques-dulce-de-leche-frutos',
+    ].includes(f.id);
+
+  // Categorize food items into clear sections:
+  // 0. Бранч-меню (Brunch Menu — daily 14:00–17:00 & all day Sundays)
   // 1. Закуски (Starters / Entradas)
   // 2. Платос принсипалес (Main dishes / Platos principales)
   // 3. Пострес (Desserts / Postres)
 
   const isDessertItem = (f: Food) => {
+    if (isBrunchItem(f)) return false;
     if (f.isDessert) return true;
     const id = f.id.toLowerCase();
     return id.includes('croissant') || id.includes('medialuna') || id.includes('postre') || id.includes('dessert');
   };
 
   const isStarterItem = (f: Food) => {
-    if (isDessertItem(f)) return false;
+    if (isBrunchItem(f) || isDessertItem(f)) return false;
     const id = f.id.toLowerCase();
     return (
+      id === 'ostras-1' ||
+      id === 'ostras-set-3' ||
+      id.includes('ostra') ||
       id === 'duo-brusquetas' ||
       id === 'set-brut' ||
       id === 'crepes-caviar-queso-crema' ||
+      id === 'ensalada-mejillones' ||
+      id.includes('ensalada') ||
       id.includes('brusqueta') ||
       id.includes('tapa') ||
       id.includes('tabla') ||
@@ -46,15 +70,52 @@ export default function FoodTab({
   };
 
   const isMainItem = (f: Food) => {
-    return !isDessertItem(f) && !isStarterItem(f);
+    return !isBrunchItem(f) && !isDessertItem(f) && !isStarterItem(f);
   };
+
+  const mainOrder = [
+    'hot-dog-royal-shrimp',
+    'hot-dog-carne-desmechada',
+    'spaghetti-pesto-stracciatella',
+    'pasta-negra-mejillones',
+  ];
+
+  const getMainSortIndex = (id: string) => {
+    const idx = mainOrder.indexOf(id);
+    return idx === -1 ? 999 : idx;
+  };
+
+  const brunchItems = brunchActive ? foodItems.filter(isBrunchItem) : [];
+  const mainItems = [...foodItems.filter(isMainItem)].sort(
+    (a, b) => getMainSortIndex(a.id) - getMainSortIndex(b.id)
+  );
 
   const sections: {
     id: string;
     title: Record<Language, string>;
-    singularTitle: Record<Language, string>;
+    subtitle?: Record<Language, string>;
     items: Food[];
   }[] = [
+    ...(brunchItems.length > 0
+      ? [
+          {
+            id: 'brunch',
+            title: {
+              RU: 'Бранч-меню',
+              ES: 'Menú Brunch',
+              EN: 'Brunch Menu',
+              PT: 'Menu Brunch',
+            },
+            subtitle: {
+              RU: 'Каждый день 14:00–17:00 · Воскресенье весь день',
+              ES: 'Todos los días 14:00–17:00 · Domingos todo el día',
+              EN: 'Every day 14:00–17:00 · All day Sunday',
+              PT: 'Todos os dias 14:00–17:00 · Domingos o dia todo',
+            },
+            items: brunchItems,
+          },
+        ]
+      : []),
     {
       id: 'entradas',
       title: {
@@ -62,12 +123,6 @@ export default function FoodTab({
         ES: 'Entradas',
         EN: 'Appetizers',
         PT: 'Entradas',
-      },
-      singularTitle: {
-        RU: 'Закуска',
-        ES: 'Entrada',
-        EN: 'Appetizer',
-        PT: 'Entrada',
       },
       items: foodItems.filter(isStarterItem),
     },
@@ -79,13 +134,7 @@ export default function FoodTab({
         EN: 'Main courses',
         PT: 'Pratos principais',
       },
-      singularTitle: {
-        RU: 'Основное блюдо',
-        ES: 'Plato principal',
-        EN: 'Main course',
-        PT: 'Prato principal',
-      },
-      items: foodItems.filter(isMainItem),
+      items: mainItems,
     },
     {
       id: 'postres',
@@ -94,12 +143,6 @@ export default function FoodTab({
         ES: 'Postres',
         EN: 'Desserts',
         PT: 'Sobremesas',
-      },
-      singularTitle: {
-        RU: 'Десерт',
-        ES: 'Postre',
-        EN: 'Dessert',
-        PT: 'Sobremesa',
       },
       items: foodItems.filter(isDessertItem),
     },
@@ -117,6 +160,11 @@ export default function FoodTab({
               <h2 className="font-serif text-xl sm:text-2xl font-bold text-brand-charcoal tracking-wide">
                 {section.title[currentLanguage]}
               </h2>
+              {section.subtitle && (
+                <p className="font-sans text-[10px] uppercase tracking-wider text-brand-charcoal/55 mt-0.5">
+                  {section.subtitle[currentLanguage]}
+                </p>
+              )}
             </div>
 
             {/* Dishes in this section */}

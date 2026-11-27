@@ -19,7 +19,14 @@ import {
   X,
   SlidersHorizontal,
   CloudCheck,
-  FolderOpen
+  CloudOff,
+  FolderOpen,
+  Download,
+  Upload,
+  LogIn,
+  LogOut,
+  RefreshCw,
+  ShieldAlert
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -30,11 +37,26 @@ interface AdminViewProps {
 type StatusFilter = 'all' | 'visible' | 'hidden' | 'soloHoy';
 
 export default function AdminView({ onClose }: AdminViewProps) {
-  const { wines, foods, updateWine, updateFood, uploadFoodImage, uploadWineImage, resetToDefault, syncStatus } = useMenu();
+  const {
+    wines,
+    foods,
+    updateWine,
+    updateFood,
+    uploadFoodImage,
+    uploadWineImage,
+    resetToDefault,
+    syncStatus,
+    firebaseUser,
+    isAdmin,
+    signInAdmin,
+    signOutAdmin,
+    syncAllToFirebase,
+  } = useMenu();
   const [activeSection, setActiveSection] = useState<'wines' | 'food' | 'cocktails'>('wines');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [saveToast, setSaveToast] = useState<string | null>(null);
+  const [isSyncingAll, setIsSyncingAll] = useState(false);
 
   const showNotification = (msg: string) => {
     setSaveToast(msg);
@@ -132,12 +154,78 @@ export default function AdminView({ onClose }: AdminViewProps) {
     onUpdate(nextVal);
   };
 
+  const handleExportBackup = () => {
+    try {
+      const backupData = {
+        wines,
+        foods,
+        exportedAt: new Date().toISOString(),
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `brut-bar-menu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotification('✓ Резервная копия меню скачана');
+    } catch {
+      showNotification('Ошибка при скачивании бэкапа');
+    }
+  };
+
+  const handleImportBackup = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(reader.result as string);
+        if (parsed && (Array.isArray(parsed.wines) || Array.isArray(parsed.foods))) {
+          showNotification('Восстановление данных меню...');
+          if (Array.isArray(parsed.wines)) {
+            for (const w of parsed.wines) {
+              if (w && w.id) {
+                await updateWine(w.id, {
+                  price: w.price,
+                  glassPrice: w.glassPrice,
+                  hidden: w.hidden,
+                  isSoloHoy: w.isSoloHoy,
+                  isGold: w.isGold,
+                  imageUrl: w.imageUrl,
+                });
+              }
+            }
+          }
+          if (Array.isArray(parsed.foods)) {
+            for (const f of parsed.foods) {
+              if (f && f.id) {
+                await updateFood(f.id, {
+                  price: f.price,
+                  hidden: f.hidden,
+                  isGold: f.isGold,
+                  badgeText: f.badgeText,
+                  imageUrl: f.imageUrl,
+                });
+              }
+            }
+          }
+          showNotification('✓ Меню успешно восстановлено из файла');
+        } else {
+          showNotification('Неверный формат файла резервной копии');
+        }
+      } catch (err) {
+        showNotification('Ошибка чтения файла бэкапа');
+      }
+    };
+    reader.readAsText(file);
+  };
+
   // Filtered lists
   const filteredWines = useMemo(() => {
     return wines.filter((w) => {
-      if (statusFilter === 'visible' && w.hidden) return false;
-      if (statusFilter === 'hidden' && !w.hidden) return false;
-      if (statusFilter === 'soloHoy' && (!w.isSoloHoy || w.hidden)) return false;
+      const isHidden = Boolean(w.hidden || w.disabled);
+      if (statusFilter === 'visible' && isHidden) return false;
+      if (statusFilter === 'hidden' && !isHidden) return false;
+      if (statusFilter === 'soloHoy' && (!w.isSoloHoy || isHidden)) return false;
 
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase().trim();
@@ -154,8 +242,9 @@ export default function AdminView({ onClose }: AdminViewProps) {
   const allFoodItems = useMemo(() => foods.filter((f) => f.type === 'food'), [foods]);
   const filteredFood = useMemo(() => {
     return allFoodItems.filter((f) => {
-      if (statusFilter === 'visible' && f.hidden) return false;
-      if (statusFilter === 'hidden' && !f.hidden) return false;
+      const isHidden = Boolean(f.hidden || f.disabled);
+      if (statusFilter === 'visible' && isHidden) return false;
+      if (statusFilter === 'hidden' && !isHidden) return false;
 
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase().trim();
@@ -168,9 +257,10 @@ export default function AdminView({ onClose }: AdminViewProps) {
   const allCocktailItems = useMemo(() => foods.filter((f) => f.type === 'cocktail'), [foods]);
   const filteredCocktails = useMemo(() => {
     return allCocktailItems.filter((f) => {
-      if (statusFilter === 'visible' && f.hidden) return false;
-      if (statusFilter === 'hidden' && !f.hidden) return false;
-      if (statusFilter === 'soloHoy' && !f.isGold) return false;
+      const isHidden = Boolean(f.hidden || f.disabled);
+      if (statusFilter === 'visible' && isHidden) return false;
+      if (statusFilter === 'hidden' && !isHidden) return false;
+      if (statusFilter === 'soloHoy' && (!f.isGold || isHidden)) return false;
 
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase().trim();
@@ -184,20 +274,20 @@ export default function AdminView({ onClose }: AdminViewProps) {
   const stats = useMemo(() => {
     if (activeSection === 'wines') {
       const total = wines.length;
-      const visible = wines.filter((w) => !w.hidden).length;
+      const visible = wines.filter((w) => !w.hidden && !w.disabled).length;
       const hidden = total - visible;
-      const soloHoy = wines.filter((w) => w.isSoloHoy && !w.hidden).length;
+      const soloHoy = wines.filter((w) => w.isSoloHoy && !w.hidden && !w.disabled).length;
       return { total, visible, hidden, soloHoy };
     } else if (activeSection === 'food') {
       const total = allFoodItems.length;
-      const visible = allFoodItems.filter((f) => !f.hidden).length;
+      const visible = allFoodItems.filter((f) => !f.hidden && !f.disabled).length;
       const hidden = total - visible;
       return { total, visible, hidden, soloHoy: 0 };
     } else {
       const total = allCocktailItems.length;
-      const visible = allCocktailItems.filter((f) => !f.hidden).length;
+      const visible = allCocktailItems.filter((f) => !f.hidden && !f.disabled).length;
       const hidden = total - visible;
-      const soloHoy = allCocktailItems.filter((f) => f.isGold && !f.hidden).length;
+      const soloHoy = allCocktailItems.filter((f) => f.isGold && !f.hidden && !f.disabled).length;
       return { total, visible, hidden, soloHoy };
     }
   }, [activeSection, wines, allFoodItems, allCocktailItems]);
@@ -249,25 +339,64 @@ export default function AdminView({ onClose }: AdminViewProps) {
               <div className="flex items-center space-x-2 mt-1">
                 <span
                   className={`w-2 h-2 rounded-full shrink-0 ${
-                    syncStatus === 'synced'
-                      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
-                      : syncStatus === 'saving'
+                    syncStatus === 'saving'
                       ? 'bg-amber-400 animate-pulse'
-                      : 'bg-rose-500'
+                      : isAdmin && syncStatus === 'synced'
+                      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
+                      : syncStatus === 'error'
+                      ? 'bg-rose-500'
+                      : 'bg-amber-400'
                   }`}
                 />
                 <span className="text-xs text-neutral-400">
-                  {syncStatus === 'synced' && 'Синхронизировано с базой'}
-                  {syncStatus === 'saving' && 'Сохранение изменений...'}
-                  {syncStatus === 'error' && 'Офлайн (сохранено локально)'}
+                  {syncStatus === 'saving'
+                    ? 'Сохранение в Firebase...'
+                    : isAdmin && syncStatus === 'synced'
+                    ? 'Firebase Cloud · Синхронизировано'
+                    : syncStatus === 'error'
+                    ? 'Ошибка синхронизации'
+                    : 'Войдите в Google для сохранения в облако'}
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Action Controls */}
+        {/* Action Controls: Export / Import / Reset */}
         <div className="flex items-center space-x-2">
+          {/* Export JSON backup button */}
+          <button
+            onClick={handleExportBackup}
+            className="flex items-center space-x-1.5 text-xs sm:text-sm font-medium text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-750 px-3 py-2 rounded-xl border border-neutral-750 transition-colors cursor-pointer active:scale-95 shadow-xs"
+            title="Скачать текущие настройки меню (цены, видимость, фото) в JSON файл"
+            id="admin-btn-export-backup"
+          >
+            <Download className="w-4 h-4 text-amber-400" />
+            <span className="hidden sm:inline">Скачать бэкап</span>
+          </button>
+
+          {/* Import JSON backup button */}
+          <label
+            className="flex items-center space-x-1.5 text-xs sm:text-sm font-medium text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-750 px-3 py-2 rounded-xl border border-neutral-750 transition-colors cursor-pointer active:scale-95 shadow-xs"
+            title="Восстановить настройки меню из ранее скачанного файла JSON"
+            id="admin-btn-import-backup"
+          >
+            <Upload className="w-4 h-4 text-emerald-400" />
+            <span className="hidden sm:inline">Загрузить бэкап</span>
+            <input
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  handleImportBackup(file);
+                  e.target.value = '';
+                }
+              }}
+            />
+          </label>
+
           <button
             onClick={() => {
               if (window.confirm('Сбросить все цены, фото и наличие позиций к начальным настройкам меню?')) {
@@ -280,10 +409,99 @@ export default function AdminView({ onClose }: AdminViewProps) {
             id="admin-btn-reset"
           >
             <RotateCcw className="w-4 h-4" />
-            <span className="hidden md:inline">Сброс к исходным</span>
+            <span className="hidden lg:inline">Сброс</span>
           </button>
         </div>
       </header>
+
+      {/* FIREBASE CLOUD AUTH & SYNC STATUS BAR */}
+      <div
+        className={`shrink-0 px-4 sm:px-6 py-2.5 border-b flex flex-wrap items-center justify-between gap-2.5 z-25 ${
+          isAdmin
+            ? 'bg-emerald-950/40 border-emerald-500/25 text-emerald-200'
+            : firebaseUser
+            ? 'bg-rose-950/40 border-rose-500/30 text-rose-200'
+            : 'bg-amber-950/40 border-amber-500/30 text-amber-200'
+        }`}
+        id="admin-firebase-bar"
+      >
+        <div className="flex items-center space-x-2.5 text-xs sm:text-sm min-w-0">
+          {isAdmin ? (
+            <>
+              <CloudCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span className="truncate">
+                <strong className="font-semibold text-emerald-100">Firebase подключён</strong>
+                <span className="hidden sm:inline text-emerald-300/80"> · {firebaseUser?.email} · все правки сохраняются навсегда</span>
+              </span>
+            </>
+          ) : firebaseUser ? (
+            <>
+              <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+              <span className="truncate">
+                Аккаунт <strong>{firebaseUser.email}</strong> не имеет прав администратора Firebase.
+              </span>
+            </>
+          ) : (
+            <>
+              <CloudOff className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                Войдите через Google-аккаунт администратора, чтобы все изменения цен и наличия сохранялись в <strong>Firebase</strong> при переопубликации.
+              </span>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center space-x-2 shrink-0">
+          {isAdmin ? (
+            <>
+              <button
+                onClick={async () => {
+                  setIsSyncingAll(true);
+                  const ok = await syncAllToFirebase();
+                  setIsSyncingAll(false);
+                  showNotification(ok ? '✓ Всё меню сохранено в Firebase Cloud' : 'Не удалось синхронизировать с Firebase');
+                }}
+                disabled={isSyncingAll}
+                className="flex items-center space-x-1.5 text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-400/30 transition-colors cursor-pointer disabled:opacity-50"
+                id="admin-btn-firebase-sync"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncingAll ? 'animate-spin' : ''}`} />
+                <span>{isSyncingAll ? 'Сохранение...' : 'Сохранить всё в облако'}</span>
+              </button>
+              <button
+                onClick={async () => {
+                  await signOutAdmin();
+                  showNotification('Вы вышли из аккаунта Firebase');
+                }}
+                className="flex items-center space-x-1 text-xs font-medium text-neutral-300 hover:text-white bg-neutral-800/80 hover:bg-neutral-800 px-2.5 py-1.5 rounded-lg border border-neutral-700 transition-colors cursor-pointer"
+                id="admin-btn-firebase-signout"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Выйти</span>
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={async () => {
+                if (firebaseUser) {
+                  await signOutAdmin();
+                }
+                const ok = await signInAdmin();
+                showNotification(
+                  ok
+                    ? '✓ Вход выполнен — изменения сохраняются в Firebase'
+                    : 'Нужен Google-аккаунт администратора'
+                );
+              }}
+              className="flex items-center space-x-1.5 text-xs font-bold bg-amber-400 hover:bg-amber-300 text-neutral-950 px-3.5 py-1.5 rounded-lg shadow-xs transition-colors cursor-pointer active:scale-95"
+              id="admin-btn-firebase-signin"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>{firebaseUser ? 'Сменить Google-аккаунт' : 'Войти через Google'}</span>
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* TOOLBAR: SECTION TABS, STATS, SEARCH & FILTERS */}
       <div className="shrink-0 bg-neutral-900/60 border-b border-neutral-800 px-4 sm:px-6 py-3 space-y-3 z-20">
@@ -476,7 +694,7 @@ export default function AdminView({ onClose }: AdminViewProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5">
                 {filteredWines.map((wine) => {
-                  const isHidden = Boolean(wine.hidden);
+                  const isHidden = Boolean(wine.hidden || wine.disabled);
                   const isSoloHoy = Boolean(wine.isSoloHoy);
                   const hasGlass = wine.glassPrice !== undefined && wine.glassPrice > 0;
                   const hasBottle = wine.price !== undefined && wine.price > 0;
@@ -519,7 +737,7 @@ export default function AdminView({ onClose }: AdminViewProps) {
                           {/* Quick Visibility Switch */}
                           <button
                             onClick={() => {
-                              updateWine(wine.id, { hidden: !isHidden });
+                              updateWine(wine.id, { hidden: !isHidden, disabled: !isHidden });
                               showNotification(
                                 !isHidden
                                   ? `«${wine.name.replace('\n', ' ')}» скрыто из меню`
@@ -801,7 +1019,7 @@ export default function AdminView({ onClose }: AdminViewProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5">
                 {filteredFood.map((food) => {
-                  const isHidden = Boolean(food.hidden);
+                  const isHidden = Boolean(food.hidden || food.disabled);
                   const displayName = typeof food.name === 'string' ? food.name : (food.name?.ES || '');
                   const displayDesc = typeof food.description === 'string' ? food.description : (food.descriptions?.ES || '');
 
@@ -831,7 +1049,7 @@ export default function AdminView({ onClose }: AdminViewProps) {
 
                           <button
                             onClick={() => {
-                              updateFood(food.id, { hidden: !isHidden });
+                              updateFood(food.id, { hidden: !isHidden, disabled: !isHidden });
                               showNotification(
                                 !isHidden ? `«${displayName}» скрыто из меню` : `«${displayName}» возвращено в меню`
                               );
@@ -984,7 +1202,7 @@ export default function AdminView({ onClose }: AdminViewProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-5">
                 {filteredCocktails.map((cocktail) => {
-                  const isHidden = Boolean(cocktail.hidden);
+                  const isHidden = Boolean(cocktail.hidden || cocktail.disabled);
                   const isGold = Boolean(cocktail.isGold);
                   const displayName = typeof cocktail.name === 'string' ? cocktail.name : (cocktail.name?.ES || '');
                   const displayDesc = typeof cocktail.description === 'string' ? cocktail.description : (cocktail.descriptions?.ES || '');
@@ -1029,7 +1247,7 @@ export default function AdminView({ onClose }: AdminViewProps) {
 
                           <button
                             onClick={() => {
-                              updateFood(cocktail.id, { hidden: !isHidden });
+                              updateFood(cocktail.id, { hidden: !isHidden, disabled: !isHidden });
                               showNotification(
                                 !isHidden ? `«${displayName}» скрыто из меню` : `«${displayName}» возвращено в меню`
                               );

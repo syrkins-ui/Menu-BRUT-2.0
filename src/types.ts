@@ -17,6 +17,7 @@ export interface Wine {
   glassPrice?: number; // in ARS (optional glass price)
   isWelcomeDrink?: boolean; // if true, it's a welcome drink
   hidden?: boolean; // if true, hidden from the menu
+  disabled?: boolean; // if true, disabled in admin panel / cellar
   isComingSoon?: boolean; // if true, price is displayed as "Próximamente" / "Coming soon"
   isSoloHoy?: boolean; // if true, special golden highlight "¡Sólo hoy!" for glass service
   isGold?: boolean; // if true, subtle golden border highlight
@@ -57,8 +58,10 @@ export interface Food {
   oldPrice?: number;
   badgeText?: Record<Language, string> | string;
   hidden?: boolean;
+  disabled?: boolean;
   type?: 'food' | 'cocktail';
   isDessert?: boolean;
+  isBrunch?: boolean;
   isGold?: boolean;
   isSinAlcohol?: boolean;
   isSpirit?: boolean;
